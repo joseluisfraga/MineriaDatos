@@ -1,0 +1,15 @@
+#+TITLE: Apuntes Minería de Datos
+#+AUTHOR: José Luis Fraga Almanza
+#+EMAIL: josefraga@uadec.edu.mx
+
+* Introducción
+
+La minería de datos que esta intimamente relacionada con el paradigma llamado como el /Descubrimiento del Conocimiento a Partir de los Datos/, en la actualidad es un compo vivo y de gran relevancia. Estos apuntes representan una introducción a esta área de las matemáticas aplicadas y se enfocan a mostrar los conceptos y las distintas técnicsa fundamentales en la minería de datos con el propósito de hacer evidente patrones, relaciones y correlaciones interesantes a partir de los datos.
+
+
+#  El libro se centra en conceptos y técnicas fundamentales de minería de datos para descubrir patrones interesantes a partir de datos en diversas aplicaciones. En particular, se hace hincapié en técnicas destacadas para desarrollar herramientas de minería de datos eficaces, eficientes y escalables.
+
+# Este capítulo está organizado de la siguiente manera. En la Sección 1.1, aprenderá por qué la minería de datos tiene una gran demanda y cómo forma parte de la evolución natural de las tecnologías de la información. La Sección 1.2 define la minería de datos en relación con el proceso de descubrimiento de conocimiento. A continuación, aprenderá sobre la minería de datos desde diversos aspectos, como los tipos de datos que se pueden extraer (Sección 1.3), los tipos de conocimiento que se pueden extraer (Sección 1.4), las tecnologías que se pueden utilizar (Sección 1.5) y las aplicaciones específicas (Sección 1.6). De esta manera, obtendrá una visión multidimensional de la minería de datos. Finalmente, la Sección 1.7 describe los principales problemas de investigación y desarrollo en minería de datos.
+
+
+**¿Qué es la Minería de Datos?

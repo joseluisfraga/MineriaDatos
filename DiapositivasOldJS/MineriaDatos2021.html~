@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    
+    <title>Minería de Datos 2021</title>
+
+    <meta name="description" content="A framework for easily creating beautiful presentations using HTML">
+    <meta name="author" content="Hakim El Hattab">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/black.css" id="theme">
+
+    <!-- Theme used for syntax highlighting of code -->
+    <link rel="stylesheet" href="plugin/highlight/monokai.css">
+  </head>
+
+  <body>
+    
+    <div class="reveal">
+      
+      <!-- Any section element inside of this container is displayed as a slide -->
+      <div class="slides">
+
+	<!--- Presentación --->
+	<section data-background-color="rgb(234,236,238)">
+
+	  <img class="r-frame" style="background: rgba(0,0,0,0.1);" width="140" height="200" data-src="Figuras/uadec.png" alt="Down arrow">
+	  <img class="r-frame" style="background: rgba(255,255,255,0.1);" width="140" height="200" data-src="Figuras/fcfm2.png" alt="Down arrow">
+	  <h3>Introducción a la Minería de Datos</h3>
+
+	<p>
+	  <small><a>José Luis Fraga Almanza</a>/ <a href="http://www.mate.uadec.mx">FCFM, UAdeC</a> / <a>josefraga@uadec.edu.mx</a></small>
+	</p>
+	</section>
+
+	<!---   Sección de Motivación  --->
+	<section>
+	  
+	  <!--- Motivación 0 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    <h3>Motivación</h3>
+	  </section>
+	  
+	  <!--- Motivación 1 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    <ul>
+	      <li>El desarrollo de las Tecnologías de la Información y las Comunicaciones (TIC) aumenta infinitamente las capacidades para procesar, almacenar y transmitir información.</li>
+	    </ul>
+
+	    <figure>
+	      <img src="Figuras/tics.jpg" alt="Trulli" style="width:40%">
+	      <figcaption>Figura 1.- Las TICs hoy en día. Fuente: Google.</figcaption>
+	    </figure>
+	  </section>
+
+
+	  <!--- Motivación 2 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    <ul>
+	      <li align="justify">Con el avance de las mismas, germina una nueva sociedad en la que el manejo de la misma es sinónimo de progreso.</li>
+	    </ul>
+	    <figure>
+	      <img src="Figuras/cienciatecsociedad1.jpg" alt="Trulli" style="width:35%">
+	      <img src="Figuras/cienciatecsociedad2.jpg" alt="Trulli" style="width:44%">
+	      <figcaption style="font-size:20px;">  Figura 2.- Lección de anatomía del doctor Willem van der Meer, Michiel Jansz. van Mierevelt y Pieter Michielsz van Mierevelt y Avances científicos y tecnológicos en Medicina. Fuentes: Wikipedia y Renascence © 2020.</figcaption>
+	    </figure>
+	  </section>
+
+	  <!--- Motivación 3 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+
+	    <figure>
+	      <img src="Figuras/saltillo1.jpeg" alt="Trulli" style="width:43%">
+	      <img src="Figuras/saltillo2.jpg" alt="Trulli" style="width:42%">
+	      <figcaption style="font-size:20px;">Figura 3.- La ciudad de Saltillo, Coahuila, México. Fuente: desaltillo.com.</figcaption>
+	    </figure>
+	    
+	    <p align="justify" style="font-size:20px;"> Imaginen a la ciudad de Saltillo hace 200 años. Todos se conocen. Llega una caja de tela a la tienda general. El empleado se da cuenta de que el estampado (o patron) en la tela en particular, le atraería mucho a la Sra. Petra porque sabe que a ella le gustan los patrones florales brillantes y toma nota mental para mostrárselo la próxima vez que venga a la tienda.</p>
+	    <p align="justify" style="font-size:20px;">
+	      Por otra parte el Sr. Juan le menciona al Sr. López (el cantinero), que está pensando en vender su pistola Beretta de repuesto. El Sr. López menciona esa información al Sr. Cardenas, quien sabe que está buscando una pistola de calidad. El alguacil Vazquez y sus ayudantes saben que Pancho es alguien a quien vigilar, ya que le gusta beber, tiene mal genio y es fuerte. La vida en una pequeña ciudad hace 200 años se trataba de conexiones al igual que hoy en día.
+	    </p>
+	    <p align="justify" style="font-size:20px;">
+	      La gente conocía tus gustos y disgustos, tu salud, el estado de tu matrimonio. Para bien o para mal, fue una experiencia personalizada. Y esta vida altamente personalizada en la comunidad fue cierta en la mayor parte del mundo.</p>
+	  </section>
+	  
+	  <!--- Motivación 4 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    
+	    <figure>
+	      
+	      <img src="Figuras/saltillo3.jpg" alt="Trulli" style="width:45%">
+	      <figcaption style="font-size:20px;">Figura 4.- La ciudad de Saltillo, Coahuila, México, en los años 60s. Fuente: desaltillo.com.</figcaption>
+	    </figure>
+	    
+	    
+	    <p align="justify" style="font-size:20px;">
+	      Avancemos cien años hasta la década de 1960. Las interacciones personalizadas son menos probables, pero aún están presentes. Un cliente habitual que entra en una librería local puede ser recibido con 2001: Una odisea en el espacio, Arthur C. Clarke, el empleado sabe que el cliente habitual adora los libros de Arthur C. Clarke. O el empleado podría recomendarle al habitual  El coronel no tiene quien le escriba, Gabriel García Márquez, porque el empleado sabe que el habitual es un conservador acérrimo. Un cliente habitual entra en un restaurante y la camarera dice "¿Lo habitual?"</p>
+
+	    <p align="justify" style="font-size:20px;">
+	      Incluso hoy en día existen focos de personalización. Si van a una cafetería local podrían dicir "¿Cafe negro con un trago extra?" sabiendo que eso es lo que obtiene cada mañana algun cliente habitual. Esto mismo puede suceder incluso en las estéticas.</p>
+	  </section>
+	  
+	  <!--- Motivación 5 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    
+	    <figure>
+	      <img src="Figuras/liverpool.jpg" alt="Trulli" style="width:40%">	    
+	      <img src="Figuras/walmart.jpg" alt="Trulli" style="width:35%">
+	      <figcaption style="font-size:20px;">Figura 5.- Grandes tiendas en Saltillo, Coahuila, México. Fuente: Google .</figcaption>
+	    </figure>
+
+	    <p align="justify" style="font-size:20px;">
+	      Pero las cosas han cambiado desde las pequeñas ciudades de hace 200 años. Las grandes tiendas de comestibles y las grandes tiendas reemplazaron a las tiendas de comestibles del vecindario y otros comerciantes. Al comienzo de este cambio, las opciones eran limitadas. Henry Ford dijo una vez: "Cualquier cliente puede hacer que se le pinte un automóvil del color que desee, siempre que sea negro". La tienda de discos tenía un número limitado de discos; la librería tenía un número limitado de libros. ¿Quieres helado? Las opciones eran vainilla, chocolate y quizás fresa. ¿Quieres una lavadora? En 1950, tenía dos opciones en el Sears local: el modelo estándar por $\$55$ o el de lujo por $\$95$.</p>
+	  </section>
+	
+	  <!--- Motivación 6 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	  
+	  <p style="font-size: 35px;"> En el siglo XXI, esas opciones limitadas son cosa del pasado </p>
+	  
+	  <p align="justify" style="font-size:20px;">
+	    ¿Quiero comprar algo de música? iTunes tiene alrededor de 11 millones de pistas para elegir. ¡11 millones! Han vendido 16 mil millones de pistas hasta octubre de 2011. 
+	  </p>
+	  <figure>
+	    <br>
+	    <img src="Figuras/itunes.png" alt="itunes" style="background: rgba(255,255,255,0); transform: rotate(20deg); width:25%">
+	    <figcaption style="font-size:20px;">Figura 6.- ITunes. Fuente: https://www.apple.com/mx/itunes/.</figcaption>
+	  </figure>
+	  
+	  <p style="font-size: 20px;">¿Necesito más opciones? Puedo ir a Spotify, que tiene más de 15 millones de canciones.</p>
+	  <figure>
+	    <br>
+	    <img src="Figuras/spotify.png" alt="spotify" style="background: rgba(255,255,255,0); transform: rotate(20deg); width:25%">
+	    <figcaption style="font-size:20px;">Figura 7.- Spotify. Fuente: Wikipedia.</figcaption>
+	  </figure>
+	  
+	  </section>
+	  
+	<!--- Motivación 7 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    
+	    <p align="justify" style="font-size:20px;">
+	      ¿Quiero comprar un libro? Amazon tiene más de 2 millones de títulos para elegir.
+	    </p>
+	    <figure>
+	      <br>
+	      <img src="Figuras/amazon.png" alt="amazon" style="background: rgba(255,255,255,0); transform: rotate(20deg); width:25%">
+	      <figcaption style="font-size:18px;">Figura 7.- Amazon. Fuente: Wikipedia .</figcaption>
+	    </figure>
+	  </section>
+	  
+	<!--- Motivación 8 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    
+	    <h5>El problema es encontrar cosas relevantes.</h5>
+	    
+	    <p align="justify" style="font-size:20px;">En medio de todos esos 11 millones de pistas en iTunes, probablemente hay muchas que me encantarán, pero <strong>¿cómo las encuentro?</strong></p>
+	    <p align="justify" style="font-size:20px;"> Quiero ver una película de Netflix esta noche, <strong>¿qué debo ver?</strong></p>
+	    <p align="justify" style="font-size:20px;">Quiero descargar una película usando P2P, <strong>pero qué película.</strong></p>
+	    <p align="justify" style="font-size:20px;"> El problema está empeorando. Cada minuto se agregan terabytes de medios a la red. Cada minuto, 100 nuevos archivos están disponibles en Usenet. Cada minuto se cargan 24 horas de video en YouTube. Cada hora se publican 180 libros nuevos. Cada día hay más y más opciones de cosas para comprar en el mundo real. Cada vez es más difícil encontrar material relevante en este océano de posibilidades.</p>
+	  </section>
+
+	  <!--- Motivación 9 --->
+	  <section data-background-color="rgb(191, 201, 202)">
+	    
+	    <h5>No todo es hacia el mundo de las ventas ...</h5>
+	    
+	    <p align="justify" style="font-size:20px;">La minería de datos no se trata simplemente de recomendarnos cosas o hacer que los comerciantes vendan más cosas. Consideremos estos ejemplos.</p>
+
+	    <p align="justify" style="font-size:20px;"><em>El alcalde de Saltillo de hace 200 años, conocía a todo el mundo. Cuando se presentó a la reelección supo adaptar lo que decía a cada individuo.</em></p>
+	    <p align="justify" style="font-size:20px;"><em>El departamento de policia de ese pequeño Saltillo sabía quiénes eran los alborotadores. Ahora, las amenazas parecen estar ocultas, los malos pueden estar en cualquier lugar.</em></p>
+	  </section>
+
+	  
+	  
+	</section>
+	<!--- Fin Sección de Motivación --->
+	
+	<!--- Sección de Introducción 191,201,202--->
+	<section data-background-color="rgb(128,139,150)">
+	    <!--- Introducción 0 --->
+	    <section>
+	      <h3>Introducción</h3>
+	      <h5>Sistema de Recomendaciones</h5>
+
+	      <a href="./ArchivosOrgMode/Guia2MineriaDeDatos.html">Tema 1</a>
+	      
+	    </section>
+
+
+	    
+	</section>
+	<!--- Fin Sección de Introducción --->
+
+	
+      </div><!-- Fin sildes -->
+      
+    </div><!--- Fin reveal  ---->  
+
+    <script src="dist/reveal.js"></script>
+    <script src="plugin/zoom/zoom.js"></script>
+    <script src="plugin/notes/notes.js"></script>
+    <script src="plugin/search/search.js"></script>
+    <script src="plugin/markdown/markdown.js"></script>
+    <script src="plugin/highlight/highlight.js"></script>
+    <script>
+
+      // Also available as an ES module, see:
+      // https://revealjs.com/initialization/
+      Reveal.initialize({
+	  controls: true,
+	  progress: true,
+	  center: true,
+	  hash: true,
+	  
+	  // Learn about plugins: https://revealjs.com/plugins/
+	  plugins: [ RevealZoom, RevealNotes, RevealSearch, RevealMarkdown, RevealHighlight ]
+      });
+      
+    </script>
+    <script src="plugin/math/math.js"></script>
+    <script>
+      Reveal.initialize({
+	  math: {
+	      mathjax: 'https://cdn.jsdelivr.net/gh/mathjax/mathjax@2.7.8/MathJax.js',
+	      config: 'TeX-AMS_HTML-full',
+	      // pass other options into `MathJax.Hub.Config()`
+	      TeX: { Macros: { RR: "{\\bf R}" } }
+	  },
+	  plugins: [ RevealMath ]
+      });
+    </script>
+    
+  </body>
+  
+</html>

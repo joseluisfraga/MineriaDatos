@@ -1,0 +1,104 @@
+#+TITLE: Programa de Estudio: Minería de Datos
+#+SUBTITLE: Licenciatura en Matemáticas (Duración: 17 Semanas)
+#+AUTHOR: [Nombre del Profesor]
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t ^:nil
+#+STARTUP: content
+
+* Datos Generales de la Asignatura
+- *Nivel:* Licenciatura en Matemáticas
+- *Duración:* 17 semanas
+- *Prerrequisitos:* Álgebra Lineal, Probabilidad y Estadística, Cálculo Multivariable.
+- *Entorno de trabajo:* Emacs, Org-mode (Org-babel), SQL (SQLite/PostgreSQL), Python 3 (=numpy=, =scipy=, =pandas=, =scikit-learn=, =matplotlib=).
+
+* Objetivo General
+Formular, analizar matemáticamente e implementar algoritmos fundamentales de minería de datos para el descubrimiento de patrones, modelado predictivo, agrupamiento y segmentación de imágenes, integrando bases de datos relacionales (SQL), programación científica en Python 3 y flujos de investigación literaria y reproducible en Emacs y Org-mode.
+
+* Contenido Temático por Unidades
+
+** Unidad 1: Fundamentos de Minería de Datos y Flujos Reproducibles (Semanas 1–2)
+*** Objetivo Específico
+Comprender el proceso formal de descubrimiento de conocimiento en bases de datos y establecer un entorno de programación literaria y reproducible multi-lenguaje.
+*** Temas
+1. Definición, alcance y aplicaciones reales de la minería de datos.
+2. Metodologías de procesos: *KDD* (/Knowledge Discovery in Databases/) y *CRISP-DM*.
+3. Taxonomía de tareas: aprendizaje supervisado, no supervisado, sistemas de recomendación y detección de anomalías.
+4. Investigación reproducible y programación literaria en *Emacs y Org-mode*:
+   - Estructura de archivos =.org= y tipografía matemática con $\LaTeX$.
+   - Ejecución políglota con *Org-babel* (=sql=, =python=, =shell=), paso de datos entre bloques y exportación a PDF/HTML.
+
+** Unidad 2: Almacenamiento, Consulta y Geometría de los Datos (Semanas 3–4)
+*** Objetivo Específico
+Extraer, depurar y transformar conjuntos de datos estructurados mediante SQL y Python, formalizando las nociones de distancia y similitud en espacios métricos.
+*** Temas
+1. Diseño y consulta de bases de datos relacionales en *SQL*: DDL, DML, reuniones (=JOIN=), agregaciones, subconsultas y vistas integradas en =.org=.
+2. Preprocesamiento y limpieza de datos en *Python 3*: tratamiento de valores faltantes, detección de datos atípicos (/outliers/), normalización, estandarización y discretización.
+3. Espacios métricos y medidas de similitud:
+   - Normas $L_p$ (Euclidiana, Manhattan, Chebyshev) y distancia de Mahalanobis.
+   - Similitud coseno, coeficiente de Jaccard y correlación de Pearson.
+   - Aplicación introductoria: filtrado colaborativo basado en usuarios e ítems.
+
+** Unidad 3: Álgebra Lineal Aplicada y Reducción de Dimensionalidad (Semanas 5–6)
+*** Objetivo Específico
+Aplicar descomposiciones matriciales para proyectar datos de alta dimensión, mitigar la maldición de la dimensionalidad y extraer características latentes.
+*** Temas
+1. Repaso espectral y geométrico: valores y vectores propios, formas cuadráticas y matriz de covarianza muestral.
+2. *Análisis de Componentes Principales (PCA):* formulación como problema de optimización con restricciones mediante multiplicadores de Lagrange; varianza explicada.
+3. *Descomposición en Valores Singulares (SVD):* interpretación geométrica y teorema de aproximación de rango bajo de Eckart-Young.
+4. *Factorización Matricial No Negativa (NMF)* y métodos de selección de atributos (filtro, envoltura /wrappers/ y empotrados).
+
+** Unidad 4: Evaluación de Modelos y Teoría de la Información (Semanas 7–8)
+*** Objetivo Específico
+Diseñar protocolos rigurosos de validación estadística y cuantificar la incertidumbre y el desempeño de modelos de minería de datos.
+*** Temas
+1. Compromiso sesgo-varianza y sobreajuste (/overfitting/).
+2. Esquemas de partición y remuestreo: /hold-out/, /leave-one-out/ y validación cruzada $k$-fold estratificada.
+3. Métricas de evaluación:
+   - Clasificación: matriz de confusión, exactitud, precisión, exhaustividad (/recall/), puntaje $F_1$, curvas ROC y área bajo la curva (AUC).
+   - Regresión: MAE, MSE, RMSE y coeficiente de determinación $R^2$.
+4. Teoría de la información aplicada: entropía de Shannon, entropía condicional, información mutua, ganancia de información y divergencia de Kullback-Leibler.
+
+** Unidad 5: Métodos Supervisados y Optimización (Semanas 9–12)
+*** Objetivo Específico
+Formular matemáticamente, analizar la convergencia y programar modelos de clasificación y regresión.
+*** Temas
+1. Clasificación basada en instancias: *$k$-vecinos más cercanos ($k$-NN)* y estructuras de búsqueda espacial.
+2. Enfoque probabilístico: teorema de Bayes, clasificador *Naïve Bayes* y principio de máxima entropía.
+3. Árboles de decisión (ID3, C4.5, CART): criterios de impureza (entropía e índice de Gini), algoritmos de poda y métodos de ensamble (/bagging/, /random forests/, /boosting/, /stacking/).
+4. Optimización continua y margen máximo:
+   - Descenso del gradiente estocástico y regularización $L_1$ (Lasso) y $L_2$ (Ridge).
+   - *Máquinas de Soporte Vectorial (SVM):* formulación primal, dualidad lagrangiana, condiciones KKT y truco del /kernel/.
+   - Introducción al perceptrón y redes neuronales multicapa (retropropagación).
+
+** Unidad 6: Aprendizaje No Supervisado y Agrupamiento (/Clustering/) (Semanas 13–14)
+*** Objetivo Específico
+Analizar algoritmos de partición, jerarquía y densidad para descubrir estructuras latentes en datos no etiquetados.
+*** Temas
+1. Agrupamiento particional:
+   - *$k$-means:* minimización de la suma de errores cuadráticos intra-clúster, convergencia del algoritmo de Lloyd e inicialización *k-means++*.
+   - Variantes: *$k$-medoids* (PAM) y agrupamiento difuso (*fuzzy c-means*).
+2. Agrupamiento jerárquico aglomerativo y divisivo: criterios de enlace (simple, completo, promedio, método de Ward) y dendrogramas.
+3. Agrupamiento basado en densidad (*DBSCAN*) y métricas de validación interna y externa (coeficiente de silueta, índice de Dunn, índice de Rand ajustado).
+
+** Unidad 7: Proyecto Integrador — Segmentación de Imágenes en Python 3 (Semanas 15–17)
+*** Objetivo Específico
+Integrar el flujo completo de minería de datos para resolver problemas de segmentación de imágenes digitales mediante técnicas de agrupamiento y análisis espectral.
+*** Temas
+1. Representación matemática de imágenes digitales: matrices, tensores y espacios de color (RGB, HSV, CIELAB); vectores de características de color y textura.
+2. *Segmentación mediante agrupamiento:* cuantización vectorial de color y segmentación de regiones con $k$-means y modelos de mezclas gaussianas (EM).
+3. Enfoque de teoría de grafos: construcción de matrices de similitud entre píxeles, laplaciano de un grafo y fundamentos de *agrupamiento espectral* (/spectral clustering/).
+4. *Semana 17:* Entrega y defensa del proyecto final documentado íntegramente en un archivo reproducible =.org= y su compilación en PDF.
+
+* Evaluación Sugerida
+| Rubro | Ponderación | Descripción |
+|-------+-------------+-------------|
+| Prácticas de laboratorio en =.org= | 35% | Ejercicios semanales integrando SQL, derivaciones en $\LaTeX$ y código en Python 3. |
+| Exámenes parciales teórico-prácticos | 35% | Dos evaluaciones sobre fundamentos matemáticos y algorítmicos. |
+| Proyecto final (Segmentación de imágenes) | 30% | Implementación, análisis matemático y presentación reproducible en Org-mode. |
+
+* Bibliografía Básica y Complementaria
+1. Gironés Roig, J., Casas Roma, J., Minguillón Alfonso, J., & Caihuelas Quiles, R. (2017). /Minería de datos: modelos y algoritmos/. Editorial UOC.
+2. Han, J., Kamber, M., & Pei, J. (2011). /Data Mining: Concepts and Techniques/ (3.ª ed.). Morgan Kaufmann.
+3. Tan, P.-N., Steinbach, M., & Kumar, V. (2018). /Introduction to Data Mining/ (2.ª ed.). Pearson.
+4. Zacharski, R. (2015). /A Programmer's Guide to Data Mining: The Ancient Art of the Numerati/.
+5. Schulte, E., Davison, D., Dye, T., & Dominik, C. (2012). /A Multi-Language Computing Environment for Literate Programming and Reproducible Research/. Journal of Statistical Software, 46(3), 1–24.
