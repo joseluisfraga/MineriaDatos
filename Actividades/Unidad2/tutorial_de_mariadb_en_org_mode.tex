@@ -1,0 +1,238 @@
+% Created 2026-12-05 sáb 12:08
+% Intended LaTeX compiler: pdflatex
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single, backgroundcolor=\color{gray!10}}
+\author{José Luis Fraga Almanza}
+\date{\today}
+\title{Tutorial Práctico de MariaDB: Instalación, Usuarios, Bases de Datos y Tablas\\\medskip
+\large Curso de Minería de Datos — Entorno Debian 13 y Emacs Org-mode}
+\hypersetup{
+ pdfauthor={José Luis Fraga Almanza},
+ pdftitle={Tutorial Práctico de MariaDB: Instalación, Usuarios, Bases de Datos y Tablas},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={Spanish}}
+\begin{document}
+
+\maketitle
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\section{Introducción}
+\label{sec:org159b517}
+
+Este documento presenta una guía paso a paso para instalar y configurar el sistema gestor de bases de datos relacionales \textbf{MariaDB} en \textbf{Debian 13}, así como las operaciones fundamentales para crear usuarios con privilegios controlados, bases de datos y tablas relacionales orientadas a prácticas de Minería de Datos.
+\section{1. Instalación de MariaDB en Debian 13}
+\label{sec:org18bc450}
+
+En Debian 13, MariaDB es el motor relacional compatible con MySQL disponible de manera nativa en los repositorios oficiales.
+\subsection{1.1. Actualización e instalación de paquetes}
+\label{sec:org8913dde}
+
+Abre una terminal del sistema y actualiza los índices de paquetes antes de instalar el servidor y el cliente de línea de comandos:
+
+\begin{verbatim}
+sudo apt update
+sudo apt install mariadb-server mariadb-client
+\end{verbatim}
+\subsection{1.2. Verificación del servicio}
+\label{sec:org087d538}
+
+Comprueba que el demonio de MariaDB esté activo y verifica la versión instalada:
+
+\begin{verbatim}
+sudo systemctl status mariadb
+sudo mariadb --version
+\end{verbatim}
+\subsection{1.3. Configuración inicial de seguridad (Opcional)}
+\label{sec:org7824515}
+
+Se recomienda ejecutar el asistente de seguridad inicial para ajustar políticas de acceso, eliminar bases de datos de prueba y deshabilitar accesos remotos innecesarios:
+
+\begin{verbatim}
+sudo mariadb-secure-installation
+\end{verbatim}
+\section{2. Conexión al servidor MariaDB}
+\label{sec:org6fa88e4}
+
+En instalaciones de Debian, la cuenta administrativa \texttt{root} utiliza por defecto autenticación mediante \emph{unix socket} cuando se invoca con \texttt{sudo}:
+
+\begin{verbatim}
+sudo mariadb
+\end{verbatim}
+
+Al ingresar correctamente, el cliente mostrará el indicador interactivo:
+
+\begin{verbatim}
+MariaDB [(none)]>
+\end{verbatim}
+
+Para salir de la consola interactiva en cualquier momento, ejecuta \texttt{EXIT;} o \texttt{QUIT;}.
+\section{3. Creación de una base de datos}
+\label{sec:org963a612}
+
+Para las prácticas del curso, crea una base de datos dedicada (por ejemplo, \texttt{mineria\_datos}) configurada con codificación \texttt{utf8mb4} para garantizar el soporte completo de acentos, caracteres especiales y símbolos:
+
+\begin{verbatim}
+CREATE DATABASE IF NOT EXISTS mineria_datos
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+-- Verificar que la base de datos fue creada
+SHOW DATABASES;
+\end{verbatim}
+\section{4. Creación de usuarios y asignación de permisos}
+\label{sec:org54a8070}
+
+Por seguridad y buenas prácticas, no se debe utilizar la cuenta \texttt{root} para ejecutar scripts o bloques de código cotidianos. En su lugar, crea un usuario específico con privilegios restringidos únicamente a la base de datos del curso:
+
+\begin{verbatim}
+-- Crear usuario para conexiones locales
+CREATE USER IF NOT EXISTS 'alumno_md'@'localhost'
+  IDENTIFIED BY 'ClaveSegura2026!';
+
+-- Otorgar todos los privilegios únicamente sobre mineria_datos
+GRANT ALL PRIVILEGES ON mineria_datos.* TO 'alumno_md'@'localhost';
+
+-- Recargar la tabla de privilegios
+FLUSH PRIVILEGES;
+\end{verbatim}
+
+Para comprobar el acceso con el nuevo usuario desde la terminal del sistema:
+
+\begin{verbatim}
+mariadb -u alumno_md -p mineria_datos
+\end{verbatim}
+\section{5. Creación de tablas y manipulación de datos}
+\label{sec:org658e467}
+
+\subsection{5.1. Definición de esquema (DDL)}
+\label{sec:orge2180c6}
+
+Selecciona la base de datos activa con \texttt{USE} y define las tablas necesarias. A modo de ejemplo para prácticas de análisis y sistemas de recomendación, crearemos las tablas \texttt{usuarios} y \texttt{valoraciones} relacionadas mediante una llave foránea:
+
+\begin{verbatim}
+USE mineria_datos;
+
+CREATE TABLE IF NOT EXISTS usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL,
+    edad INT,
+    ciudad VARCHAR(100),
+    fecha_registro DATE DEFAULT (CURRENT_DATE)
+);
+
+CREATE TABLE IF NOT EXISTS valoraciones (
+    id_valoracion INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    item VARCHAR(120) NOT NULL,
+    calificacion DECIMAL(3,1) NOT NULL,
+    CONSTRAINT chk_calificacion CHECK (calificacion >= 0 AND calificacion <= 10),
+    CONSTRAINT fk_valoracion_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuarios(id_usuario)
+        ON DELETE CASCADE
+);
+\end{verbatim}
+
+Para inspeccionar las tablas creadas y verificar sus tipos de datos y restricciones:
+
+\begin{verbatim}
+SHOW TABLES;
+DESCRIBE usuarios;
+DESCRIBE valoraciones;
+\end{verbatim}
+\subsection{5.2. Inserción y consulta de registros (DML)}
+\label{sec:orgd0d51bd}
+
+Inserta algunos registros de prueba y realiza una consulta con \texttt{JOIN} para combinar información entre ambas tablas:
+
+\begin{verbatim}
+INSERT INTO usuarios (nombre, edad, ciudad) VALUES
+    ('Ana', 21, 'Saltillo'),
+    ('Luis', 23, 'Monterrey'),
+    ('Sofia', 20, 'Saltillo');
+
+INSERT INTO valoraciones (id_usuario, item, calificacion) VALUES
+    (1, 'Algoritmos y Estructuras', 9.5),
+    (1, 'Algebra Lineal', 8.5),
+    (2, 'Algoritmos y Estructuras', 7.0),
+    (3, 'Algebra Lineal', 9.0);
+
+SELECT u.nombre, u.ciudad, v.item, v.calificacion
+FROM valoraciones v
+JOIN usuarios u ON v.id_usuario = u.id_usuario
+ORDER BY u.nombre, v.calificacion DESC;
+\end{verbatim}
+\section{6. Integración con Emacs Org-babel y Python 3}
+\label{sec:orge43fae2}
+
+\subsection{6.1. Ejecución directa desde bloques SQL en Org-mode}
+\label{sec:org015ad9c}
+
+Una vez configurado \texttt{sql} en \texttt{org-babel-do-load-languages} dentro de \texttt{init.el}, puedes ejecutar consultas contra MariaDB indicando \texttt{:engine mysql} y los parámetros de conexión:
+
+\begin{verbatim}
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos
+SELECT ciudad, COUNT(*) AS total_usuarios
+FROM usuarios
+GROUP BY ciudad;
+#+end_src
+\end{verbatim}
+\subsection{6.2. Lectura de tablas en Python 3 con pandas}
+\label{sec:org9f62c02}
+
+Para analizar los datos en Python 3 mediante \texttt{pandas}, puedes instalar un conector compatible (\texttt{pymysql} o \texttt{mariadb}) y cargar cualquier consulta SQL directamente en un \texttt{DataFrame}:
+
+\begin{verbatim}
+import pymysql
+import pandas as pd
+
+conexion = pymysql.connect(
+    host="localhost",
+    user="alumno_md",
+    password="ClaveSegura2026!",
+    database="mineria_datos",
+    charset="utf8mb4"
+)
+
+consulta = """
+SELECT u.nombre, u.edad, u.ciudad, v.item, v.calificacion
+FROM valoraciones v
+JOIN usuarios u ON v.id_usuario = u.id_usuario;
+"""
+
+df = pd.read_sql(consulta, conexion)
+conexion.close()
+
+print(df)
+\end{verbatim}
+\section{7. Exportación de este documento desde Emacs}
+\label{sec:orga88acab}
+
+Para generar versiones distribuibles de este tutorial desde Emacs:
+
+\begin{itemize}
+\item \textbf{Exportar a archivo \LaTeX{} (\texttt{.tex}):} presiona \texttt{C-c C-e l l}.
+\item \textbf{Compilar directamente a PDF (\texttt{.pdf}):} presiona \texttt{C-c C-e l p}.
+\end{itemize}
+\end{document}

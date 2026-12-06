@@ -1,0 +1,47 @@
+#+TITLE: Programa de Estudio y Temario: Minería de Datos (Licenciatura en Matemáticas)
+#+AUTHOR: Curso de Minería de Datos (17 Semanas)
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+#+LATEX_CLASS: article
+#+LATEX_HEADER: \usepackage[utf8]{inputenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{amsmath,amssymb,amsthm}
+
+* Unidad 1: Fundamentos de Minería de Datos y Flujos Reproducibles (Semanas 1-2)
+- Definición, alcance y aplicaciones reales de la minería de datos; metodologías KDD y CRISP-DM.
+- Tipología de tareas (aprendizaje supervisado, no supervisado, sistemas de recomendación) y representación de datos.
+- Entorno de investigación literaria en Emacs y Org-mode: estructura de documentos =.org=, ecuaciones en LaTeX, ejecución de código políglota con Org-babel (=sql=, =R=, =python=, =shell=), paso de variables/tablas entre bloques y exportación reproducible.
+
+* Unidad 2: Almacenamiento en MariaDB, Introducción a R y Geometría de los Datos (Semanas 3-4)
+- Tutorial 1 — MariaDB (SQL relacional): instalación en Debian 13, administración básica, creación de bases de datos, usuarios y privilegios, tablas con restricciones/claves foráneas, consultas =JOIN= y agregaciones, y conexión con Org-babel y Python 3.
+- Tutorial 2 — Lenguaje R (análisis y cálculo): instalación (=r-base=, =r-base-dev=), configuración de =Rscript= en Org-babel, vectores, =data.frame=, estadística descriptiva y operaciones vectoriales/matriciales.
+- Preprocesamiento y limpieza de datos en Python 3 (=pandas=, =numpy=): valores faltantes, detección de atípicos, normalización, estandarización y discretización.
+- Espacios métricos y medidas de similitud: normas $L_p$ (Euclidiana, Manhattan, Chebyshev), distancia de Mahalanobis, similitud coseno y correlación de Pearson.
+
+* Unidad 3: Álgebra Lineal Aplicada y Reducción de Dimensionalidad (Semanas 5-6)
+- Repaso geométrico y espectral: valores y vectores propios, formas cuadráticas y matriz de covarianza.
+- Análisis de Componentes Principales (PCA): derivación vía maximización de varianza y multiplicadores de Lagrange; varianza explicada.
+- Descomposición en Valores Singulares (SVD) y aproximación de rango bajo (teorema de Eckart-Young); Factorización Matricial No Negativa (NMF).
+- Selección de atributos: métodos filtro, envoltura (=wrappers=) y empotrados.
+
+* Unidad 4: Evaluación de Modelos y Teoría de la Información (Semanas 7-8)
+- Sesgo, varianza y sobreajuste (=overfitting=); partición de datos, =hold-out=, =leave-one-out= y validación cruzada $k$-fold.
+- Métricas de clasificación (matriz de confusión, exactitud, precisión, =recall=, $F_1$, curvas ROC y AUC) y de regresión (MAE, MSE, RMSE, $R^2$).
+- Fundamentos de teoría de la información: entropía de Shannon, entropía condicional, ganancia de información y divergencia KL.
+
+* Unidad 5: Métodos Supervisados y Optimización (Semanas 9-12)
+- Métodos basados en instancias: $k$-vecinos más cercanos ($k$-NN) y complejidad computacional en espacios de alta dimensión.
+- Métodos probabilísticos: teorema de Bayes, clasificador Naïve Bayes y principio de máxima entropía.
+- Árboles de decisión (ID3, C4.5, CART): criterios de partición (entropía, índice de Gini), poda y métodos de ensamble (=bagging=, =random forests=, =boosting=).
+- Optimización continua y margen máximo: descenso del gradiente, regularización ($L_1$ y $L_2$), Máquinas de Soporte Vectorial (SVM: formulación primal, dualidad lagrangiana y /kernel trick/) e introducción al perceptrón y redes neuronales multicapa.
+
+* Unidad 6: Aprendizaje No Supervisado y Agrupamiento (Clustering) (Semanas 13-14)
+- Agrupamiento particional: $k$-means (minimización de la distorsión, convergencia del algoritmo de Lloyd, inicialización $k$-means++), $k$-medoids y agrupamiento difuso (/fuzzy c-means/).
+- Agrupamiento jerárquico aglomerativo y divisivo: criterios de enlace (simple, completo, promedio, Ward) y lectura de dendrogramas.
+- Agrupamiento basado en densidad (DBSCAN) y métricas de validación de clústeres (coeficiente de silueta, índice de Dunn, índice de Rand).
+
+* Unidad 7: Proyecto Integrador — Segmentación de Imágenes en Python 3 (Semanas 15-17)
+- Representación matemática de imágenes digitales: matrices, tensores RGB / HSV / Lab y extracción de características espaciales y de color.
+- Segmentación de imágenes mediante agrupamiento: cuantización de color y segmentación de regiones con $k$-means y mezclas gaussianas; agrupación de superpíxeles.
+- Enfoque espectral y de grafos: construcción de matrices de similitud entre píxeles y nociones de /spectral clustering/.
+- Semana 17: Entrega y defensa del proyecto final en formato =.org= (con código reproducible y documento compilado en PDF).

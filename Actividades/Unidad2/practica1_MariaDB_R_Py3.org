@@ -1,0 +1,40 @@
+#+TITLE: Práctica Guiada: MariaDB, Lenguaje R y Python 3 en Org-babel
+#+AUTHOR: Curso de Minería de Datos
+#+OPTIONS: toc:nil num:t
+
+* Paso 1: Consulta relacional en MariaDB
+#+name: datos_valoraciones
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+SELECT u.nombre, v.item, v.calificacion
+FROM valoraciones v
+JOIN usuarios u ON v.id_usuario = u.id_usuario
+ORDER BY u.nombre, v.item;
+#+end_src
+
+* Paso 2: Análisis descriptivo en Lenguaje R
+#+begin_src R :var tabla=datos_valoraciones :results output
+print(tabla)
+resumen_calif <- aggregate(V3 ~ V1, data = tabla, FUN = mean)
+colnames(resumen_calif) <- c("estudiante", "promedio")
+print(resumen_calif)
+cat("Desviación estándar general:", sd(tabla$V3), "\n")
+#+end_src
+
+* Paso 3: Matriz de valoraciones y métricas de distancia/similitud en Python 3
+#+begin_src python :var tabla=datos_valoraciones :results output
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame(tabla, columns=["estudiante", "item", "calificacion"])
+df["calificacion"] = df["calificacion"].astype(float)
+matriz = df.pivot_table(index="estudiante", columns="item", values="calificacion", fill_value=0.0)
+print("Matriz estudiante-ítem:")
+print(matriz)
+
+v1 = matriz.iloc[0].to_numpy()
+v2 = matriz.iloc[1].to_numpy()
+dist_euclidiana = np.linalg.norm(v1 - v2)
+sim_coseno = np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2) + 1e-12)
+print(f"Distancia euclidiana ({matriz.index[0]} vs {matriz.index[1]}): {dist_euclidiana:.4f}")
+print(f"Similitud coseno ({matriz.index[0]} vs {matriz.index[1]}): {sim_coseno:.4f}")
+#+end_src

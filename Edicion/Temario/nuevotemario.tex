@@ -1,0 +1,88 @@
+% Created 2026-12-05 sáb 16:55
+% Intended LaTeX compiler: pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\author{Curso de Minería de Datos (17 Semanas)}
+\date{\today}
+\title{Programa de Estudio y Temario: Minería de Datos (Licenciatura en Matemáticas)}
+\hypersetup{
+ pdfauthor={Curso de Minería de Datos (17 Semanas)},
+ pdftitle={Programa de Estudio y Temario: Minería de Datos (Licenciatura en Matemáticas)},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={Spanish}}
+\begin{document}
+
+\maketitle
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\section{Unidad 1: Fundamentos de Minería de Datos y Flujos Reproducibles (Semanas 1-2)}
+\label{sec:org2b8a987}
+\begin{itemize}
+\item Definición, alcance y aplicaciones reales de la minería de datos; metodologías KDD y CRISP-DM.
+\item Tipología de tareas (aprendizaje supervisado, no supervisado, sistemas de recomendación) y representación de datos.
+\item Entorno de investigación literaria en Emacs y Org-mode: estructura de documentos \texttt{.org}, ecuaciones en \LaTeX{}, ejecución de código políglota con Org-babel (\texttt{sql}, \texttt{R}, \texttt{python}, \texttt{shell}), paso de variables/tablas entre bloques y exportación reproducible.
+\end{itemize}
+\section{Unidad 2: Almacenamiento en MariaDB, Introducción a R y Geometría de los Datos (Semanas 3-4)}
+\label{sec:orgce74679}
+\begin{itemize}
+\item Tutorial 1 — MariaDB (SQL relacional): instalación en Debian 13, administración básica, creación de bases de datos, usuarios y privilegios, tablas con restricciones/claves foráneas, consultas \texttt{JOIN} y agregaciones, y conexión con Org-babel y Python 3.
+\item Tutorial 2 — Lenguaje R (análisis y cálculo): instalación (\texttt{r-base}, \texttt{r-base-dev}), configuración de \texttt{Rscript} en Org-babel, vectores, \texttt{data.frame}, estadística descriptiva y operaciones vectoriales/matriciales.
+\item Preprocesamiento y limpieza de datos en Python 3 (\texttt{pandas}, \texttt{numpy}): valores faltantes, detección de atípicos, normalización, estandarización y discretización.
+\item Espacios métricos y medidas de similitud: normas \(L_p\) (Euclidiana, Manhattan, Chebyshev), distancia de Mahalanobis, similitud coseno y correlación de Pearson.
+\end{itemize}
+\section{Unidad 3: Álgebra Lineal Aplicada y Reducción de Dimensionalidad (Semanas 5-6)}
+\label{sec:org0549d24}
+\begin{itemize}
+\item Repaso geométrico y espectral: valores y vectores propios, formas cuadráticas y matriz de covarianza.
+\item Análisis de Componentes Principales (PCA): derivación vía maximización de varianza y multiplicadores de Lagrange; varianza explicada.
+\item Descomposición en Valores Singulares (SVD) y aproximación de rango bajo (teorema de Eckart-Young); Factorización Matricial No Negativa (NMF).
+\item Selección de atributos: métodos filtro, envoltura (\texttt{wrappers}) y empotrados.
+\end{itemize}
+\section{Unidad 4: Evaluación de Modelos y Teoría de la Información (Semanas 7-8)}
+\label{sec:org65dff1d}
+\begin{itemize}
+\item Sesgo, varianza y sobreajuste (\texttt{overfitting}); partición de datos, \texttt{hold-out}, \texttt{leave-one-out} y validación cruzada \$k\$-fold.
+\item Métricas de clasificación (matriz de confusión, exactitud, precisión, \texttt{recall}, \(F_1\), curvas ROC y AUC) y de regresión (MAE, MSE, RMSE, \(R^2\)).
+\item Fundamentos de teoría de la información: entropía de Shannon, entropía condicional, ganancia de información y divergencia KL.
+\end{itemize}
+\section{Unidad 5: Métodos Supervisados y Optimización (Semanas 9-12)}
+\label{sec:orgf4d604c}
+\begin{itemize}
+\item Métodos basados en instancias: \$k\$-vecinos más cercanos (\$k\$-NN) y complejidad computacional en espacios de alta dimensión.
+\item Métodos probabilísticos: teorema de Bayes, clasificador Naïve Bayes y principio de máxima entropía.
+\item Árboles de decisión (ID3, C4.5, CART): criterios de partición (entropía, índice de Gini), poda y métodos de ensamble (\texttt{bagging}, \texttt{random forests}, \texttt{boosting}).
+\item Optimización continua y margen máximo: descenso del gradiente, regularización (\(L_1\) y \(L_2\)), Máquinas de Soporte Vectorial (SVM: formulación primal, dualidad lagrangiana y \emph{kernel trick}) e introducción al perceptrón y redes neuronales multicapa.
+\end{itemize}
+\section{Unidad 6: Aprendizaje No Supervisado y Agrupamiento (Clustering) (Semanas 13-14)}
+\label{sec:orgf87f911}
+\begin{itemize}
+\item Agrupamiento particional: \$k\$-means (minimización de la distorsión, convergencia del algoritmo de Lloyd, inicialización \$k\$-means++), \$k\$-medoids y agrupamiento difuso (\emph{fuzzy c-means}).
+\item Agrupamiento jerárquico aglomerativo y divisivo: criterios de enlace (simple, completo, promedio, Ward) y lectura de dendrogramas.
+\item Agrupamiento basado en densidad (DBSCAN) y métricas de validación de clústeres (coeficiente de silueta, índice de Dunn, índice de Rand).
+\end{itemize}
+\section{Unidad 7: Proyecto Integrador — Segmentación de Imágenes en Python 3 (Semanas 15-17)}
+\label{sec:org5f84350}
+\begin{itemize}
+\item Representación matemática de imágenes digitales: matrices, tensores RGB / HSV / Lab y extracción de características espaciales y de color.
+\item Segmentación de imágenes mediante agrupamiento: cuantización de color y segmentación de regiones con \$k\$-means y mezclas gaussianas; agrupación de superpíxeles.
+\item Enfoque espectral y de grafos: construcción de matrices de similitud entre píxeles y nociones de \emph{spectral clustering}.
+\item Semana 17: Entrega y defensa del proyecto final en formato \texttt{.org} (con código reproducible y documento compilado en PDF).
+\end{itemize}
+\end{document}
