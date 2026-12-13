@@ -1,0 +1,68 @@
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.8cm and 1.1cm,
+    every node/.style={font=\small\sffamily},
+    doc/.style={
+      rectangle,
+      rounded corners=4pt,
+      draw=blue!65!black,
+      fill=blue!7,
+      thick,
+      minimum width=3.1cm,
+      minimum height=1.1cm,
+      align=center
+    },
+    motor/.style={
+      rectangle,
+      rounded corners=4pt,
+      draw=teal!65!black,
+      fill=teal!8,
+      thick,
+      minimum width=2.5cm,
+      minimum height=0.95cm,
+      align=center
+    },
+    salida/.style={
+      rectangle,
+      rounded corners=4pt,
+      draw=indigo!65!black,
+      fill=indigo!7,
+      thick,
+      minimum width=3.1cm,
+      minimum height=1.1cm,
+      align=center
+    },
+    flecha/.style={-{Stealth[length=2.5mm]}, thick, draw=blue!70!black},
+    traza/.style={-{Stealth[length=2.3mm]}, thick, dashed, draw=orange!85!black}
+  ]
+
+    % Fuente literaria central
+    \node[doc] (org) {Documento fuente\\(\texttt{unidad1.org})\\Texto + $\LaTeX$ + Babel};
+
+    % Motores del enfoque multilenguaje
+    \node[motor, right=1.5cm of org, yshift=1.45cm] (sql) {MariaDB (\texttt{sql})\\Extracción y consultas};
+    \node[motor, right=1.5cm of org, yshift=0.0cm]  (py)  {Python 3 (\texttt{python})\\Cómputo y gráficos};
+    \node[motor, right=1.5cm of org, yshift=-1.45cm] (r)  {Lenguaje R (\texttt{R})\\Análisis estadístico};
+
+    % Salida del enfoque reproducible
+    \node[salida, right=1.5cm of py] (pdf) {Reporte Reproducible\\\texttt{.tex} $\rightarrow$ \texttt{.pdf}\\(\texttt{C-c C-e l p})};
+
+    % Ejecución y paso de resultados
+    \draw[flecha] (org.east) -- (sql.west);
+    \draw[flecha] (org.east) -- (py.west);
+    \draw[flecha] (org.east) -- (r.west);
+
+    \draw[flecha] (sql.east) -- (pdf.west);
+    \draw[flecha] (py.east)  -- (pdf.west);
+    \draw[flecha] (r.east)   -- (pdf.west);
+
+    % Trazabilidad integral del flujo (más abajo para evitar empalmes)
+    \draw[traza] (pdf.south) -- ++(0,-1.55) -| node[pos=0.25, below, yshift=-2pt, font=\footnotesize\itshape, text=orange!85!black] {Trazabilidad: código, datos y parámetros ligados a la fuente \texttt{.org}} (org.south);
+
+  \end{tikzpicture}%
+  }
+  \caption{Metodología de trabajo reproducible en Emacs y Org-mode: trazabilidad y enfoque multilenguaje.}
+  \label{fig:flujo_reproducible_org}
+\end{figure}

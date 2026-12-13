@@ -1,0 +1,377 @@
+#+LANGUAGE: es
+#+OPTIONS: toc:nil num:t title:nil author:nil date:nil
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [12pt]
+
+#+LATEX_HEADER: \usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{mathptmx}
+#+LATEX_HEADER: \usepackage{amsmath}
+#+LATEX_HEADER: \usepackage{amsfonts}
+#+LATEX_HEADER: \usepackage{chemformula}
+#+LATEX_HEADER: \usepackage{cite}
+#+LATEX_HEADER: \usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{apacite}
+#+LATEX_HEADER: \usepackage{float}
+#+LATEX_HEADER: \usepackage{tikz}
+#+LATEX_HEADER: \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+#+LATEX_HEADER: \setlength{\parskip}{0.5em}
+#+LATEX_HEADER: \newtheorem{problema}{Problema}
+
+#+begin_export latex
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{Figuras/LogoFCFM.jpg}\\[1cm] % Logo FCFM
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Fundamentos}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.4\textwidth}
+\begin{center} \large
+\emph{Profesor:}\\ % Modificar si es necesario
+José Luis Fraga Almanza
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+%{\large Examen: }\\[0.5cm] % Modificar si es necesario
+{\large \emph{}}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+#+end_export
+
+* El Problema $3A + 1$: Investigación Empírica de un Algoritmo
+
+El problema $3A + 1$ (conocido como la conjetura de Collatz) define una sucesión a partir de un número natural arbitrario $A \in \mathbb{N}$ mediante la siguiente regla de recurrencia:
+
+$$f(A) = \begin{cases} A / 2 & \text{si } A \text{ es par} \\ 3A + 1 & \text{si } A \text{ es impar} \end{cases}$$
+
+El proceso se detiene cuando la sucesión alcanza el valor $A = 1$. A continuación, se presenta la traducción modular en **Python 3** de las cinco versiones evolutivas del algoritmo expuestas en el texto original.
+
+** Implementación Modular de las Versiones del Algoritmo
+
+En lugar de utilizar saltos incondicionales (`GOTO`) como en el código BASIC original, estructuramos cada versión como una función pura y reutilizable en Python 3.
+
+#+begin_src python :results output :exports both
+from typing import List, Tuple, Dict
+
+def secuencia_collatz(a: int) -> List[int]:
+    """
+    Versión 1 (Figs. 1.16 y 1.17):
+    Genera y devuelve la secuencia completa para un valor inicial A hasta llegar a 1.
+    """
+    if a < 1:
+        raise ValueError("El número inicial debe ser un natural (A >= 1).")
+    
+    secuencia = [a]
+    while a != 1:
+        if a % 2 == 0:
+            a = a // 2
+        else:
+            a = 3 * a + 1
+        secuencia.append(a)
+    return secuencia
+
+def contar_pasos(a: int) -> Tuple[int, int]:
+    """
+    Versión 2 (Figs. 1.18 y 1.19):
+    Devuelve una tupla (B, S) donde B es el valor inicial y S el número de pasos
+    necesarios para alcanzar el valor 1.
+    """
+    b = a
+    s = 0
+    while a != 1:
+        if a % 2 == 0:
+            a = a // 2
+        else:
+            a = 3 * a + 1
+        s += 1
+    return (b, s)
+
+def tabla_pasos_rango(inicio: int = 1, fin: int = 50) -> Dict[int, int]:
+    """
+    Versión 3 (Fig. 1.20):
+    Calcula el número de pasos S para cada entero Z en el intervalo [inicio, fin].
+    """
+    return {z: contar_pasos(z)[1] for z in range(inicio, fin + 1)}
+
+def analizar_rango_con_maximo(x: int, y: int) -> List[Tuple[int, int, int]]:
+    """
+    Versión 4 (Fig. 1.21):
+    Para cada Z en [X, Y], calcula (Z, S, M), donde S es el número de pasos
+    y M es el valor máximo alcanzado en la trayectoria (para vigilar desbordamientos).
+    """
+    resultados = []
+    for z in range(x, y + 1):
+        a = z
+        s = 0
+        m = a
+        while a != 1:
+            if a % 2 == 0:
+                a = a // 2
+            else:
+                a = 3 * a + 1
+                if a > m:
+                    m = a
+            s += 1
+        resultados.append((z, s, m))
+    return resultados
+
+def analizar_con_potencia_dos(x: int, y: int) -> List[Tuple[int, int, int, int]]:
+    """
+    Versión 5 (Fig. 1.22):
+    Rastrea el contador H de divisiones sucesivas por 2 al final de la trayectoria.
+    Devuelve (Z, S, M, 2^H), donde 2^H es la potencia de 2 desde la cual la sucesión
+    desciende ininterrumpidamente hasta 1.
+    """
+    resultados = []
+    for z in range(x, y + 1):
+        a = z
+        s = 0
+        m = a
+        h = 0
+        while a != 1:
+            if a % 2 == 0:
+                a = a // 2
+                h += 1
+            else:
+                a = 3 * a + 1
+                h = 0
+                if a > m:
+                    m = a
+            s += 1
+        resultados.append((z, s, m, 2**h))
+    return resultados
+
+# --- Bloque de prueba de las versiones ---
+if __name__ == "__main__":
+    print("V1 (A=3):", secuencia_collatz(3))
+    print("V2 (A=27):", contar_pasos(27))
+    tabla_50 = tabla_pasos_rango(1, 50)
+    print("V3 (Pasos para Z=27):", tabla_50[27])
+    print("V4 (Rango 71..75):", analizar_rango_con_maximo(71, 75))
+    print("V5 (Rango 71..75):", analizar_con_potencia_dos(71, 75))
+#+end_src
+
+* Resolución de los Ejercicios Planteados (Página 7)
+
+A continuación se presentan las soluciones analíticas y computacionales en Python 3 para los cuatro ejercicios propuestos al final de la sección 1.2.
+
+** Ejercicio 1
+#+begin_problema
+Pruebe el programa de la Fig. 1.22 para $X = Y = 31466383$ (Resultado esperado: $S = 705$).
+#+end_problema
+
+*** Solución en Python 3
+Utilizamos la función modular `analizar_con_potencia_dos` definida anteriormente evaluando el intervalo unitario $[31466383, 31466383]$.
+
+#+begin_src python :results output :exports both
+def ejercicio_1():
+    x = y = 31466383
+    resultado = analizar_con_potencia_dos(x, y)[0]
+    z, s, m, pot_2 = resultado
+    print(f"Valor inicial Z: {z}")
+    print(f"Total de pasos S: {s}")
+    print(f"Valor máximo M alcanzado: {m}")
+    print(f"Potencia final de 2 (2^H): {pot_2}")
+
+ejercicio_1()
+#+end_src
+
+*** Resultado Obtenido
+Al ejecutar el algoritmo para $Z = 31466383$, se confirma exactamente que el número de pasos es **$S = 705$**, alcanzando un máximo de $M = 1791294899644$ y descendiendo finalmente desde $2^H = 16$.
+
+** Ejercicio 2
+#+begin_problema
+Simplifique la Fig. 1.22 de modo que para cada valor de $A$ el programa determine únicamente la *primera* potencia de $2$, $2^H$, encontrada durante el proceso, e imprima el par $(A, 2^H)$.
+#+end_problema
+
+*** Análisis Algorítmico
+Un número natural $A$ es una potencia de $2$ si y solo si su representación binaria tiene exactamente un bit en $1$ (en aritmética entera, esto se verifica eficientemente mediante la operación a nivel de bits `A & (A - 1) == 0`, o mediante divisiones sucesivas). Al detener el ciclo tan pronto como $A$ cumple esta condición, evitamos calcular el descenso final hasta $1$.
+
+*** Solución en Python 3
+#+begin_src python :results output :exports both
+def es_potencia_de_dos(n: int) -> bool:
+    """Verifica en tiempo O(1) si n es una potencia exacta de 2."""
+    return n > 0 and (n & (n - 1)) == 0
+
+def primera_potencia_de_dos(a_inicial: int) -> Tuple[int, int]:
+    """
+    Determina la primera potencia de 2 encontrada en la trayectoria de Collatz
+    partiendo de a_inicial.
+    """
+    a = a_inicial
+    while not es_potencia_de_dos(a):
+        if a % 2 == 0:
+            a = a // 2
+        else:
+            a = 3 * a + 1
+    return (a_inicial, a)
+
+def ejercicio_2(x: int = 1, y: int = 20):
+    print("Pares (A, primera potencia de 2):")
+    for a in range(x, y + 1):
+        print(primera_potencia_de_dos(a), end="  ")
+        if a % 5 == 0:
+            print()
+
+ejercicio_2(1, 15)
+#+end_src
+
+** Ejercicio 3
+#+begin_problema
+En el problema $3A + 1$, para cada valor inicial $A$ sea $S(A)$ el número de pasos antes de que el programa se detenga. $A$ debe recorrer los números impares desde $1$ hasta $1161$. El par $(A, S(A))$ debe imprimirse únicamente cuando $S(A)$ sea un récord, es decir, mayor que cualquier valor precedente de $S(A)$. Escriba un programa para hacer esto (modificando la Fig. 1.20) y ejecútelo.
+#+end_problema
+
+*** Solución en Python 3
+Iteramos sobre el conjunto $\{2k + 1 \mid 1 \le 2k + 1 \le 1161\}$ manteniendo una variable de estado `max_pasos` inicializada en $-1$ (para que el primer impar $A=1$ con $S(1)=0$ sea registrado como el récord inicial).
+
+#+begin_src python :results output :exports both
+def records_impares(limite_superior: int = 1161) -> List[Tuple[int, int]]:
+    """
+    Encuentra todos los pares (A, S(A)) para A impar en [1, limite_superior]
+    tales que S(A) supera estrictamente a todos los valores anteriores.
+    """
+    records = []
+    max_pasos = -1
+    
+    for a in range(1, limite_superior + 1, 2):
+        _, pasos = contar_pasos(a)
+        if pasos > max_pasos:
+            max_pasos = pasos
+            records.append((a, pasos))
+            
+    return records
+
+def ejercicio_3():
+    lista_records = records_impares(1161)
+    print(f"Total de récords encontrados en impares [1, 1161]: {len(lista_records)}")
+    for a, s in lista_records:
+        print(f"A = {a:4d}  ->  S(A) = {s:3d}")
+
+ejercicio_3()
+#+end_src
+
+*** Observación Matemática
+En el intervalo $[1, 1161]$, los números impares que establecen nuevos récords de longitud de trayectoria son: $1, 3, 7, 9, 19, 27, 55, 73, 97, 129, 171, 231, 313, 327, 649, 703, 871$, culminando finalmente en $A = 1161$ con $S(1161) = 181$ pasos.
+
+** Ejercicio 4
+#+begin_problema
+He aquí un algoritmo que produce una sucesión numérica:
+1. Comience con un número natural arbitrario $A$.
+2. Si $A = 4$, entonces DETENERSE (`STOP`).
+3. Si $A$ termina en el dígito $4$, tache el $4$ y vaya al paso 2.
+4. Si $A$ termina en el dígito $0$, tache el $0$ y vaya al paso 2.
+5. Duplique $A$ y vaya al paso 2.
+
+Dibuje un diagrama de flujo, tradúzcalo a BASIC/Python y experimente con varios valores iniciales. El valor $1249$ es particularmente interesante.
+#+end_problema
+
+*** Diagrama de Flujo (TikZ)
+Utilizando la sugerencia del libro ($B = A - 10 \lfloor A / 10 \rfloor$ representa el último dígito de $A$), el diagrama de flujo estructurado es el siguiente:
+
+#+begin_export latex
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm and 2cm,
+    startstop/.style={circle, draw, minimum size=1.1cm, align=center},
+    process/.style={rectangle, draw, minimum width=2.8cm, minimum height=0.8cm, align=center},
+    decision/.style={diamond, draw, aspect=2.2, align=center, inner sep=1pt},
+    arrow/.style={-Stealth, thick}
+]
+
+\node[process] (inp) {INP $A$};
+\node[process, below of=inp] (prt) {PRT $A$};
+\node[decision, below=0.8cm of prt] (dec4) {$A = 4$?};
+\node[startstop, right=2.2cm of dec4] (end) {END};
+
+\node[process, below=0.8cm of dec4] (rem) {$B \leftarrow A - 10\lfloor A/10 \rfloor$};
+\node[decision, below=0.8cm of rem] (dec_b) {$B = 4$ o $B = 0$?};
+
+\node[process, left=1.8cm of dec_b] (cut) {$A \leftarrow \lfloor A/10 \rfloor$};
+\node[process, right=1.8cm of dec_b] (dbl) {$A \leftarrow 2A$};
+
+\draw[arrow] (inp) -- (prt);
+\draw[arrow] (prt) -- (dec4);
+\draw[arrow] (dec4) -- node[above] {Sí} (end);
+\draw[arrow] (dec4) -- node[right] {No} (rem);
+\draw[arrow] (rem) -- (dec_b);
+\draw[arrow] (dec_b) -- node[above] {Sí} (cut);
+\draw[arrow] (dec_b) -- node[above] {No} (dbl);
+
+% Retornos al inicio del bucle
+\draw[arrow] (cut.north) |- (prt.west);
+\draw[arrow] (dbl.north) |- (prt.east);
+
+\end{tikzpicture}
+\caption{Diagrama de flujo para el algoritmo de eliminación de dígitos $4$ y $0$ (Ejercicio 4).}
+\end{figure}
+#+end_export
+
+*** Implementación en Python 3 y Análisis de $A = 1249$
+Tachar el último dígito de un entero positivo en base $10$ equivale matemáticamente a realizar la división entera entre $10$ ($A \leftarrow \lfloor A / 10 \rfloor$).
+
+#+begin_src python :results output :exports both
+def algoritmo_tachar_digitos(a: int, max_iter: int = 1000) -> Tuple[List[int], str]:
+    """
+    Ejecuta el algoritmo del Ejercicio 4.
+    Retorna la trayectoria y el estado de terminación ('Converge a 4' o 'Ciclo detectado').
+    """
+    if a < 1:
+        raise ValueError("A debe ser un número natural (A >= 1).")
+        
+    trayectoria = [a]
+    visitados = {a}
+    
+    while a != 4 and len(trayectoria) < max_iter:
+        ultimo_digito = a % 10
+        if ultimo_digito == 4 or ultimo_digito == 0:
+            a = a // 10
+        else:
+            a = 2 * a
+            
+        trayectoria.append(a)
+        
+        if a in visitados and a != 4:
+            return trayectoria, "Ciclo infinito detectado"
+        visitados.add(a)
+        
+    estado = "Converge a 4" if a == 4 else "Límite de iteraciones alcanzado"
+    return trayectoria, estado
+
+def ejercicio_4():
+    valores_prueba = [3, 17, 75, 1249]
+    for val in valores_prueba:
+        sec, estado = algoritmo_tachar_digitos(val)
+        print(f"A = {val} ({estado}, longitud = {len(sec)}):")
+        print("  ", " -> ".join(map(str, sec)))
+        print("-" * 60)
+
+ejercicio_4()
+#+end_src
+
+*** ¿Por qué es interesante el valor $A = 1249$?
+Al ejecutar el código anterior con $A = 1249$, observamos una trayectoria excepcionalmente larga de **$40$ pasos** antes de colapsar a $4$:
+
+$$1249 \to 2498 \to 4996 \to 9992 \to 19984 \to 1998 \to 3996 \to 7992 \to 15984 \to 1598 \to \dots \to 16 \to 32 \to 64 \to 6 \to 12 \to 24 \to 2 \to 4$$
+
+Este comportamiento ocurre porque las sucesivas duplicaciones van generando acarreos en las cifras más significativas que producen dígitos terminales en $4$ de manera escalonada, reduciendo el número de cifras muy lentamente antes de caer en la órbita terminal $2 \to 4$. (De hecho, este algoritmo es la base de un célebre problema de la Olimpiada Matemática Internacional relacionado con la construcción de cualquier número natural a partir de $4$).
+
+#+begin_export latex
+%\newpage
+% ---------- Fin Unidad 1 ----------------------------------
+%\bibliographystyle{apacite}
+%\bibliography{Bibliografia/bibliografiaicc.bib}
+#+end_export

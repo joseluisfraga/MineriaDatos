@@ -1,0 +1,134 @@
+#+LANGUAGE: es
+#+OPTIONS: toc:nil num:t title:nil author:nil date:nil
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [12pt]
+
+#+LATEX_HEADER: \usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{mathptmx}
+#+LATEX_HEADER: \usepackage{amsmath}
+#+LATEX_HEADER: \usepackage{amsfonts}
+#+LATEX_HEADER: \usepackage{amssymb}
+#+LATEX_HEADER: \usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{float}
+#+LATEX_HEADER: \setlength{\parskip}{0.5em}
+#+LATEX_HEADER: \newtheorem{problema}{Problema}
+
+#+begin_export latex
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{Figuras/LogoFCFM.jpg}\\[1cm]
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Solución de Ejercicios: Unidad 1}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.55\textwidth}
+\begin{center} \large
+\emph{Materia:}\\
+Minería de Datos
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+{\large Fundamentos y Flujos Reproducibles}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+#+end_export
+
+* Problema 1: Clasificación de problemas de aprendizaje y fases de CRISP-DM
+
+#+begin_export latex
+\begin{problema}
+Para cada una de las siguientes situaciones, identifique el paradigma o problema de aprendizaje correspondiente y las fases principales del ciclo CRISP-DM en las que se ubica su desarrollo:
+\begin{enumerate}
+  \item[(a)] Agrupar artículos científicos por similitud temática sin etiquetas previas.
+  \item[(b)] Predecir el consumo eléctrico horario a partir de variables meteorológicas e históricas.
+  \item[(c)] Sugerir cursos complementarios a estudiantes según su historial de materias.
+\end{enumerate}
+\end{problema}
+#+end_export
+
+** Solución
+
+*** Inciso (a): Agrupamiento de artículos científicos sin etiquetas previas
+- *Formulación del problema:* Corresponde al *paradigma no supervisado*, específicamente a un problema de *inferencia de estructura mediante agrupamiento* (*clustering*). Dado un conjunto de representaciones vectoriales $\mathcal{D} = \{x_i\}_{i=1}^n \subset \mathbb{R}^d$ sin variable respuesta asociada, se busca particionar el dominio en $K$ subconjuntos o conglomerados coherentes según una medida de similitud o distancia temática.
+- *Fases en CRISP-DM:*
+  - *Preparación de los datos:* Construcción de la matriz documento-término o representaciones vectoriales (por ejemplo, TF-IDF o *embeddings*) y limpieza textual.
+  - *Modelado:* Aplicación de algoritmos de agrupamiento (como *k*-means, agrupamiento jerárquico o DBSCAN).
+  - *Evaluación:* Validación interna (cohesión y separación de clústeres) y revisión de la coherencia semántica de los grupos frente a los objetivos del dominio.
+
+*** Inciso (b): Predicción del consumo eléctrico horario
+- *Formulación del problema:* Corresponde al *paradigma supervisado*, específicamente a un problema de *estimación o aproximación de funciones de regresión*. A partir de pares observados $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^n \subset \mathcal{X} \times \mathbb{R}$, se busca estimar una función $f : \mathcal{X} \to \mathbb{R}$ que minimice el riesgo esperado respecto a una pérdida continua (como el error cuadrático medio), dado que la variable respuesta $y_i$ (demanda eléctrica en una hora específica) toma valores en un espacio continuo.
+- *Fases en CRISP-DM:*
+  - *Preparación de los datos:* Construcción de variables rezagadas (*lags*), variables temporales (hora, día de la semana) e integración de registros meteorológicos.
+  - *Modelado:* Entrenamiento y ajuste de hiperparámetros de modelos regresores.
+  - *Evaluación:* Medición del error de generalización (MAE, RMSE, $R^2$) cuidando la estructura temporal para evitar fuga de datos (*data leakage*).
+
+*** Inciso (c): Sugerencia de cursos complementarios a estudiantes
+- *Formulación del problema:* Corresponde a *sistemas de recomendación* (formulables como estimación de afinidad sobre matrices dispersas usuario-ítem o filtrado colaborativo), donde se estima la pertinencia o utilidad de pares $(u, c) \in \mathcal{U} \times \mathcal{C}$ entre estudiantes y cursos a partir del historial de asignaturas cursadas.
+- *Fases en CRISP-DM:*
+  - *Modelado:* Cálculo de similitudes entre perfiles o cursos (por ejemplo, similitud coseno o factorización matricial) para generar listas ordenadas de recomendación.
+  - *Despliegue:* Integración del motor de recomendación en el sistema de orientación o inscripción académica y monitoreo de su adopción.
+
+* Problema 2: Efecto geométrico del centrado y la estandarización
+
+#+begin_export latex
+\begin{problema}
+Sea $X \in \mathbb{R}^{n \times d}$ una matriz de diseño con $n$ observaciones (filas $x_i^\top \in \mathbb{R}^d$) y $d$ atributos (columnas $x^{(j)} \in \mathbb{R}^n$). Describa el efecto geométrico en $\mathbb{R}^d$ de:
+\begin{enumerate}
+  \item[(a)] Centrar cada columna restando su media muestral $\mu_j = \frac{1}{n}\sum_{i=1}^n x_{i,j}$.
+  \item[(b)] Estandarizar cada columna mediante $z_{i,j} = \frac{x_{i,j} - \mu_j}{\sigma_j}$, con $\sigma_j > 0$.
+\end{enumerate}
+\end{problema}
+#+end_export
+
+** Solución
+
+Sea $\mu = (\mu_1, \dots, \mu_d)^\top \in \mathbb{R}^d$ el vector de medias (centroide de la nube de puntos) y sea $D = \operatorname{diag}(\sigma_1, \dots, \sigma_d) \in \mathbb{R}^{d \times d}$ la matriz diagonal de desviaciones estándar positivas.
+
+*** Inciso (a): Centrado de columnas ($\tilde{x}_i = x_i - \mu$)
+- *Transformación geométrica:* Es una *traslación rígida* (isometría afín) en $\mathbb{R}^d$ que desplaza toda la nube de puntos en dirección $-\mu$, situando su centroide exactamente en el *origen* $\mathbf{0} = (0, \dots, 0)^\top \in \mathbb{R}^d$.
+- *Invariantes geométricos:* Al tratarse de una traslación pura, conserva intactas todas las distancias euclidianas entre pares de observaciones ($\|\tilde{x}_i - \tilde{x}_k\|_2 = \|x_i - x_k\|_2$), los ángulos entre vectores desplazados y las escalas o dispersiones originales de cada eje coordenado.
+
+*** Inciso (b): Estandarización de columnas ($z_i = D^{-1}(x_i - \mu)$)
+- *Transformación geométrica:* Es una composición de dos operaciones afines: primero traslada el centroide al origen ($\tilde{x}_i = x_i - \mu$) y después aplica un *reescalamiento lineal anisotrópico* (no uniforme) mediante $D^{-1}$, estirando o contrayendo cada eje coordenado $j$ por el factor $1/\sigma_j$.
+- *Efecto sobre la geometría de los datos:* A diferencia del centrado simple, la estandarización elimina las diferencias de unidades y de dispersión entre variables, haciendo que cada coordenada tenga media $0$ y varianza unitaria. Si las desviaciones estándar originales $\sigma_j$ difieren entre sí, esta transformación *modifica las distancias euclidianas y los ángulos* entre observaciones, evitando que atributos con mayor magnitud numérica dominen el cálculo de normas o productos internos.
+
+* Problema 3: Verificación reproducible del entorno mediante Org-babel
+
+#+begin_export latex
+\begin{problema}
+Construya un bloque ejecutable en Org-mode utilizando \texttt{shell} que consulte las versiones instaladas de \texttt{python3}, \texttt{Rscript} y \texttt{mariadb} en el sistema, garantizando la trazabilidad del entorno de cómputo.
+\end{problema}
+#+end_export
+
+** Solución
+
+El siguiente bloque de código en =Org-babel= (=shell=) consulta y documenta directamente las versiones de los intérpretes y del gestor de bases de datos utilizados en el curso:
+
+#+begin_src shell :results output :exports both
+echo "=== Intérprete Python 3 ==="
+python3 --version
+
+echo "=== Entorno Estadístico R ==="
+Rscript --version 2>&1
+
+echo "=== Gestor MariaDB ==="
+mariadb --version
+#+end_src
+
+*** Instrucciones de compilación en Emacs
+1. Guardar este archivo como =solucion_ejercicios_u1.org= dentro del directorio donde se encuentra =title/LogoFCFM.jpg=.
+2. Colocar el cursor dentro del bloque =shell= y presionar =C-c C-c= para ejecutarlo y capturar la salida reproducible en =#+RESULTS:=.
+3. Exportar el documento a PDF mediante =C-c C-e l p=[cite: 1, 3].

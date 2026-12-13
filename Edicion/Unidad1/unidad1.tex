@@ -1,0 +1,263 @@
+% Created 2026-12-12 sáb 12:13
+% Intended LaTeX compiler: pdflatex
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{chemformula}
+\usepackage{cite}
+\usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+\usepackage{graphicx}
+\usepackage{apacite}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\setlength{\parskip}{0.5em}
+\newtheorem{problema}{Problema}
+\date{}
+\title{}
+\hypersetup{
+ pdfauthor={},
+ pdftitle={},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={Spanish}}
+\begin{document}
+
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{Figuras/LogoFCFM.jpg}\\[1cm] % Logo FCFM
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Fundamentos}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.4\textwidth}
+\begin{center} \large
+\emph{Profesor:}\\ % Modificar si es necesario
+José Luis Fraga Almanza
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+%{\large Examen: }\\[0.5cm] % Modificar si es necesario
+{\large \emph{}}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+\section{Definición}
+\label{sec:org361523c}
+
+La \textbf{minería de datos} es el proceso computacional y estadístico orientado a descubrir patrones válidos, novedosos, potencialmente útiles y comprensibles a partir de conjuntos de datos frecuentemente voluminosos o de alta dimensión. Desde la matemática aplicada, combina álgebra lineal, probabilidad y estadística, optimización y teoría de la información para extraer estructura latente y construir modelos predictivos o descriptivos.
+
+Entre sus aplicaciones reales destacan la detección de fraude financiero, el diagnóstico asistido y análisis epidemiológico, el mantenimiento predictivo industrial, la segmentación de clientes y los sistemas de recomendación.
+\section{Metodologías KDD y CRISP-DM}
+\label{sec:org9495aff}
+
+\subsection{Metodología KDD (\textbf{Knowledge Discovery in Databases})}
+\label{sec:org1848fd7}
+
+El proceso KDD organiza la extracción de conocimiento en una secuencia refinada de etapas:
+
+\begin{enumerate}
+\item \textbf{\textbf{Selección de datos:}} delimitar el subconjunto relevante de fuentes y registros.
+\item \textbf{\textbf{Preprocesamiento y limpieza:}} tratar valores faltantes, ruido, inconsistencias y datos atípicos.
+\item \textbf{\textbf{Transformación:}} construir representaciones adecuadas (escalado, codificación, extracción o reducción de atributos).
+\item \textbf{\textbf{Minería de datos:}} aplicar algoritmos de aprendizaje o búsqueda de patrones según la tarea planteada.
+\item \textbf{\textbf{Interpretación y evaluación:}} validar matemáticamente los resultados, descartar patrones espurios y traducirlos en conocimiento accionable.
+\end{enumerate}
+
+
+\input{Figuras/unidad1/kdd_diagrama.tex}
+\subsection{Metodología CRISP-DM (\textbf{Cross-Industry Standard Process for Data Mining})}
+\label{sec:org0b80cea}
+
+CRISP-DM estructura el ciclo de vida de un proyecto aplicado con un enfoque iterativo centrado en el problema:
+
+\begin{itemize}
+\item \textbf{\textbf{Comprensión del negocio / dominio:}} traducir el objetivo real o científico a una formulación analítica y criterios de éxito.
+\item \textbf{\textbf{Comprensión de los datos:}} recolectar, explorar, describir y verificar la calidad de los datos disponibles.
+\item \textbf{\textbf{Preparación de los datos:}} limpiar, integrar, formatear y construir las variables de entrada (suele consumir gran parte del tiempo del proyecto).
+\item \textbf{\textbf{Modelado:}} seleccionar y calibrar familias de modelos (por ejemplo, clasificadores, regresores, algoritmos de agrupamiento).
+\item \textbf{\textbf{Evaluación:}} contrastar el modelo frente a los criterios del dominio y revisar posibles fugas de datos o sobreajuste antes del despliegue.
+\item \textbf{\textbf{Despliegue:}} poner el modelo o flujo analítico en operación, monitorearlo y documentar su uso reproducible.
+\end{itemize}
+
+\input{Figuras/unidad1/crispdm_diagrama.tex}
+\section{Paradigmas de aprendizaje y representación de datos}
+\label{sec:orgdd9aa6c}
+
+\subsection{Paradigmas de aprendizaje}
+\label{sec:org238e7c8}
+
+\begin{itemize}
+\item \textbf{\textbf{Aprendizaje supervisado:}} se dispone de pares de entrada y salida esperada \((x_i, y_i)\). Si \(y_i\) toma valores discretos o categóricos se habla de \textbf{clasificación}; si \(y_i \in \mathbb{R}\) (o un vector continuo), de \textbf{regresión}.
+\item \textbf{\textbf{Aprendizaje no supervisado:}} se analizan entradas \(x_i\) sin etiquetas de salida para descubrir estructuras internas, tales como \textbf{agrupamiento} (\textbf{clustering}), \textbf{reducción de dimensionalidad} o \textbf{detección de anomalías}.
+\item \textbf{\textbf{Sistemas de recomendación:}} estiman preferencias o afinidades entre usuarios e ítems (por ejemplo, mediante filtrado colaborativo o factorización de matrices de valoraciones).
+\end{itemize}
+\subsection{Representación matemática de datos}
+\label{sec:org63f14c6}
+
+Con frecuencia un conjunto de \(n\) observaciones y \(d\) atributos numéricos se representa mediante una \textbf{matriz de diseño} \(X \in \mathbb{R}^{n \times d}\):
+
+$$X = \begin{bmatrix}
+x_{1,1} & x_{1,2} & \cdots & x_{1,d} \\
+x_{2,1} & x_{2,2} & \cdots & x_{2,d} \\
+\vdots & \vdots & \ddots & \vdots \\
+x_{n,1} & x_{n,2} & \cdots & x_{n,d}
+\end{bmatrix}, \qquad x_i^\top \in \mathbb{R}^d.$$
+
+Cada fila \(i \in \{1,\dots,n\}\) corresponde a una instancia u observación, y cada columna \(j \in \{1,\dots,d\}\) corresponde a una variable o característica. Los atributos pueden ser \textbf{cuantitativos} (continuos o discretos) o \textbf{cualitativos} (nominales u ordinales), lo que determina las operaciones y métricas válidas en cada etapa.
+\subsection{Formulación matemática de los problemas de aprendizaje}
+\label{sec:orgb13048f}
+
+Desde una perspectiva matemática, las distintas tareas de la minería de datos se formulan según la estructura de los datos observados y el objetivo de estimación sobre un espacio de hipótesis \(\mathcal{H}\):
+
+\begin{itemize}
+\item \textbf{Paradigma supervisado (aproximación de funciones y estimación condicional):} Se dispone de una muestra finita de pares:
+
+$$\mathcal{D} = \displaystyle{\left{(x_i, y_i)\right}_{i=1}^n} \subset \mathcal{X} \times \mathcal{Y}$$
+\end{itemize}
+
+usualmente con \(\mathcal{X} \subseteq \mathbb{R}^d\), extraídos de una distribución conjunta desconocida \(P(X, Y)\).
+
+El problema consiste en estimar una función de decisión o predicción
+
+$$f \in \mathcal{H}\;, f : \mathcal{X} \to \mathcal{Y}$$
+
+(o bien la distribución condicional \(P(Y \mid X)\)), que minimice el riesgo esperado
+
+$$\mathcal{R}(f) = \mathbb{E}_{(X,Y)}[\ell(f(X), Y)]$$
+
+respecto a una función de pérdida \(\ell\). Según la naturaleza del codominio \(\mathcal{Y}\), el problema se denomina de \textbf{clasificación} cuando \(\mathcal{Y} = \{1, \dots, K\}\) es un conjunto finito de etiquetas, o de \textbf{regresión} cuando \(\mathcal{Y} \subseteq \mathbb{R}\) (o \(\mathbb{R}^m\)) es un espacio continuo.
+
+\begin{itemize}
+\item \textbf{Paradigma no supervisado (inferencia de estructura y estimación de densidad):} Se observa únicamente el conjunto de vectores de atributos
+
+$$\mathcal{D} = \{x_i\}_{i=1}^n \subset \mathcal{X}$$
+\end{itemize}
+
+sin variable respuesta asociada. El objetivo es inferir propiedades geométricas, topológicas o probabilísticas de la distribución generadora \(P(X)\): particionar el dominio en regiones o conglomerados coherentes (\textbf{agrupamiento} o \textbf{clustering}), hallar subespacios o variedades de menor dimensión que preserven la estructura de los datos (\textbf{reducción de dimensionalidad}), o aproximar directamente la función de densidad \(p(x)\) (\textbf{estimación de densidad} y detección de valores atípicos).
+
+Entorno de investigación literaria en Emacs y Org-mode
+\section{Metodología de trabajo reproducible con Emacs y Org-mode}
+\label{sec:org6919616}
+
+Este enfoque se apoya en la \textbf{programación literaria} (\textbf{literate programming}) para construir flujos de \textbf{\textbf{ciencia reproducible}}: en un único archivo \texttt{.org} conviven la formulación teórica, la notación matemática en \(\LaTeX\) y los bloques de código ejecutables mediante \textbf{Org-babel}. A diferencia de depender de pasos manuales dispersos o de un único entorno de cómputo, este flujo garantiza \textbf{\textbf{trazabilidad}} entre datos, código, resultados y documento final, bajo un \textbf{\textbf{enfoque multilenguaje}} (integrando \textbf{MariaDB}, \textbf{Python 3}, \textbf{R} y \textbf{shell} en un mismo documento) y un \textbf{\textbf{enfoque de publicación reproducible}} hacia \(\LaTeX\) y PDF.
+
+\input{Figuras/unidad1/flujo_reproducible_org.tex}
+\subsection{Estructura de documentos \texttt{.org} y \LaTeX{}}
+\label{sec:org722f536}
+
+La \textbf{programación literaria} (\textbf{literate programming}) integra explicación teórica, desarrollo matemático en \(\LaTeX\), código ejecutable y resultados dentro de un mismo documento fuente. En Org-mode:
+
+\begin{itemize}
+\item Los encabezados de nivel se indican con asteriscos (`*`, `**`, `***`).
+\item Las fórmulas en línea se escriben con `\$ \ldots{} \$` y las ecuaciones destacadas con \verb|$$ ... $$| o entornos de \(\LaTeX\).
+\item La exportación a \(\LaTeX\) y PDF desde Emacs se realiza con (\verb|C-c C-e l l|) o (\verb|C-c C-e l p|).
+\end{itemize}
+\subsection{Código políglota con Org-babel y paso de variables}
+\label{sec:orgf6caa6d}
+
+Org-babel permite ejecutar bloques
+
+\begin{verbatim}
+   #+begin_src
+
+    ...
+
+   #+end_src
+\end{verbatim}
+
+
+en lenguajes como `sql`, `R`, `python` y `shell`, nombrándolos con `\#+name:` y conectándolos mediante `:var`.
+
+A continuación se muestra un ejemplo mínimo que crea y consulta una tabla en \textbf{\textbf{MariaDB}} y pasa los resultados a bloques de \textbf{\textbf{Python 3}}:
+
+\begin{verbatim}
+DROP TABLE IF EXISTS muestras;
+CREATE TABLE muestras (
+    id INT PRIMARY KEY,
+    x1 DOUBLE NOT NULL,
+    x2 DOUBLE NOT NULL,
+    grupo VARCHAR(10) NOT NULL
+);
+INSERT INTO muestras (id, x1, x2, grupo) VALUES
+    (1, 1.0, 2.0, 'A'),
+    (2, 1.5, 1.8, 'A'),
+    (3, 5.0, 8.0, 'B'),
+    (4, 6.0, 9.0, 'B');
+SELECT x1, x2, grupo FROM muestras ORDER BY id;
+\end{verbatim}
+
+\begin{verbatim}
+import numpy as np
+
+arr = np.array([[fila[0], fila[1]] for fila in datos], dtype=float)
+grupos = [fila[2] for fila in datos]
+
+print("Matriz de características X (4x2):")
+print(arr)
+print("Etiquetas:", grupos)
+print("Media por columna:", arr.mean(axis=0))
+\end{verbatim}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figuras_u1_muestras.png}
+  \caption{Representación 2D de las muestras consultadas en MariaDB.}
+  \label{fig:u1_muestras}
+\end{figure}
+\subsection{Exportación reproducible}
+\label{sec:orga083450}
+Para garantizar reproducibilidad en el curso, cada archivo `.org` debe poder ejecutarse de principio a fin en un entorno limpio (por ejemplo, evaluando los bloques en orden y compilando el PDF resultante) sin depender de variables ocultas en memoria.
+\section{Ejercicios propuestos de la Unidad 1}
+\label{sec:org3f95898}
+
+\begin{problema}
+Clasifica cada uno de los siguientes escenarios según la metodología CRISP-DM (¿en qué fase ocurre principalmente?) y según el paradigmas de aprendizaje (supervisado, no supervisad o recomendación):
+
+\begin{enumerate}
+\item (a) agrupar artículos científicos por similitud temática sin etiquetas previas.
+\item (b) predecir el consumo eléctrico horario a partir de variables meteorológicas e históricas, y
+\item (c) sugerir cursos complementarios a estudiantes según su historial de materias.
+\end{enumerate}
+\end{problema}
+
+\begin{problema}
+Dada una matriz de diseño $X \in \mathbb{R}^{n \times d}$, explica la diferencia geométrica entre centrar las columnas restando la media de cada atributo y estandarizar cada columna dividiendo entre su desviación estándar.
+\end{problema}
+
+\begin{problema}
+Crea un archivo \texttt{practica\_u1.org} con un bloque \texttt{shell} que verifique las versiones de \texttt{python3}, \texttt{Rscript} y \texttt{mariadb}, y compílalo a PDF desde Emacs.
+\end{problema}
+
+%\newpage
+% ---------- Fin Unidad 1 ----------------------------------
+%\bibliographystyle{apacite}
+%\bibliography{Bibliografia/bibliografiaicc.bib}
+\end{document}

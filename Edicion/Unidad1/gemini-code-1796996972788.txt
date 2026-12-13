@@ -1,0 +1,40 @@
+#+TITLE: Nota de Sesión — Unidad 1: Flujos Reproducibles y Ejercicios
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [12pt]
+#+LATEX_HEADER: \usepackage[utf8]{inputenc}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{amsmath,amsfonts}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{float}
+
+* Integración de MariaDB, Python 3 y Org-babel
+
+- La base de datos relacional se consulta desde *Org-babel* en *MariaDB* (base =md=, usuario =joseluis=, contraseña =fcfmuadec=) y sus resultados se pasan a bloques de =python= para análisis y visualización con =matplotlib= y =numpy=.
+- Cuando un bloque de =python= con =:results file= devuelve =None= en su última expresión, *Org-babel* imprime =[[file:None]]=.
+- Para generar =figuras_u1_muestras.png= de forma limpia sin que *Org-babel* inserte =#+RESULTS:= ni falle al leer el archivo durante la compilación:
+  1. Ejecutar el bloque de =python= con =:results silent :exports none= guardando explícitamente =figuras_u1_muestras.png= en el directorio de trabajo.
+  2. Insertar la imagen directamente en el documento mediante un bloque =#+begin_export latex= con =\begin{figure}[H]= e =\includegraphics{figuras_u1_muestras.png}=.
+
+* Compilación a PDF desde Emacs
+
+- Exportar a PDF con =C-c C-e l p= genera primero el archivo =.tex= y luego invoca =pdflatex= / =latexmk=.
+- Si no aparece el PDF, revisar el buffer =*Org PDF LaTeX Output*= para localizar mensajes de error iniciados con =!=.
+- Verificar la presencia de =\usepackage{graphicx}= y que rutas como =figuras_u1_muestras.png= o =title/LogoFCFM.jpg= existan relativas al directorio del archivo =.org=.
+- Evitar caracteres inválidos o conflictos en modo matemático (por ejemplo, revisar el uso de =\LaTeX= y el paquete =mathptmx=).
+
+* Síntesis de los Ejercicios de la Unidad 1
+
+** Paradigmas de aprendizaje, tipos de tareas y CRISP-DM
+- Distinguir entre *paradigmas de aprendizaje* (supervisado vs. no supervisado) y *tipos de tareas* (clasificación, regresión, agrupamiento/*clustering*, sistemas de recomendación).
+- Ubicar cada tarea en sus fases de *CRISP-DM* (preparación de datos, modelado, evaluación y despliegue según corresponda).
+
+** Centrado frente a estandarización en una matriz de diseño
+Para $X \in \mathbb{R}^{n \times d}$ con media de columna $\mu_j$ y desviación estándar $\sigma_j > 0$:
+- *Centrado* ($\tilde{x}_{i,j} = x_{i,j} - \mu_j$): traslada el centroide al origen conservando distancias euclidianas y ángulos relativos.
+- *Estandarización* ($z_{i,j} = \frac{x_{i,j} - \mu_j}{\sigma_j}$): traslada al origen y reescala cada eje de forma independiente, igualando escalas entre variables y modificando distancias/ángulos cuando hay distintas unidades o dispersiones.
+
+** Práctica de entorno en =shell=
+- En =practica_u1.org=, utilizar un bloque =#+begin_src shell= para verificar las versiones de =python3=, =Rscript= y =mariadb=, y exportar el resultado a PDF con =C-c C-e l p=.

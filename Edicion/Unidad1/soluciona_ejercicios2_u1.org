@@ -1,0 +1,51 @@
+#+TITLE: Solucionario Propuesto — Unidad 1: Fundamentos y Flujos Reproducibles
+#+LANGUAGE: es
+#+OPTIONS: toc:1 num:t
+
+* 1. Diferencia práctica entre KDD y CRISP-DM
+
+** Transformación frente a Minería de Datos en KDD
+- *Transformación:* Prepara y da formato matemático o estructural a los datos ya limpios (por ejemplo, normalización, escalado, codificación de variables, agregaciones o reducción/construcción de atributos) para que los algoritmos puedan operar sobre ellos.
+- *Minería de Datos:* Aplica algoritmos de aprendizaje o búsqueda sobre esos datos transformados para extraer patrones, modelos predictivos o estructuras latentes.
+
+** Alcance de CRISP-DM frente a KDD
+- *CRISP-DM* incorpora *Comprensión del negocio* al inicio para alinear el problema matemático y los criterios de éxito con un objetivo real, y *Despliegue* al final para llevar el modelo o hallazgo a operación y seguimiento continuo.
+- *KDD* centra su esquema formal en el proceso técnico y analítico de descubrir conocimiento útil a partir de los datos hasta su interpretación y evaluación.
+
+* 2. Formulación matemática: problema supervisado vs. no supervisado
+
+** Caso A: Estimar la probabilidad de desarrollar hipertensión a 5 años
+- *Espacio de entrada y muestra:* $\mathcal{X} \subseteq \mathbb{R}^4$ (presión arterial, edad, IMC y glucosa en ayunas), con muestra etiquetada $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^n \subset \mathcal{X} \times \mathcal{Y}$.
+- *Objetivo formal:* Estimar una función o modelo probabilístico condicional (por ejemplo, $f : \mathcal{X} \to [0, 1]$ o $P(Y=1 \mid X=x)$) a partir de pares entrada-salida observados.
+- *Tipo de problema:* Aprendizaje supervisado; corresponde a *estimación / aproximación de funciones* (enfoque probabilístico / clasificación binaria calibrada o estimación de probabilidad condicional).
+
+** Caso B: Identificar subgrupos de pacientes sin etiqueta previa
+- *Espacio de entrada y muestra:* $\mathcal{X} \subseteq \mathbb{R}^4$, con muestra no etiquetada $\mathcal{D} = \{x_i\}_{i=1}^n \subset \mathcal{X}$.
+- *Objetivo formal:* Inferir estructura o regularidades de la distribución de entrada $P(X)$ sin variable objetivo $Y$.
+- *Tipo de problema:* Aprendizaje no supervisado; corresponde a *inferencia de estructura* (específicamente *agrupamiento* o *clustering*).
+
+* 3. Lectura geométrica de la matriz de diseño $X \in \mathbb{R}^{5 \times 3}$
+
+** Fila $x_i^\top \in \mathbb{R}^3$ y columna $x^{(j)} \in \mathbb{R}^5$
+- *Fila $x_i^\top \in \mathbb{R}^3$:* Representa un punto o vector en el *espacio de atributos* $\mathbb{R}^3$ correspondiente al $i$-ésimo estudiante (sus dos calificaciones y sus horas semanales de práctica).
+- *Columna $x^{(j)} \in \mathbb{R}^5$:* Representa un vector en $\mathbb{R}^5$ que contiene los valores del $j$-ésimo atributo a lo largo de los $5$ estudiantes (útil, por ejemplo, para calcular medias, varianzas, correlaciones o productos internos entre variables).
+
+** Multiplicar la tercera columna por $60$ (horas a minutos)
+- *¿Cambia la posición relativa?* Sí, cambia la geometría relativa en $\mathbb{R}^3$ (por ejemplo, distancias euclidianas y ángulos entre vectores), porque el eje correspondiente al tercer atributo se estira por un factor de $60$ mientras los otros dos ejes permanecen igual.
+- *Razón:* Multiplicar solo una coordenada por $60$ es un reescalamiento no uniforme (anisotrópico) en $\mathbb{R}^3$, no una isometría rígida; por ello los puntos que estén más separados o más juntos a lo largo de ese eje verán alteradas sus distancias relativas respecto a los otros dos atributos.
+
+* 4. Separación de responsabilidades en Org-mode y LaTeX
+
+** Ventaja de usar un archivo externo con =\input{figura.tex}=
+- Mantiene el archivo =.org= más legible y modular, separa el código gráfico extenso del texto analítico y permite reutilizar o editar la figura en TikZ de forma independiente.
+
+** Error de sintaxis en el archivo incluido con =\input=
+- Como =\input= inserta literalmente el contenido del archivo durante la compilación LaTeX, un error de sintaxis dentro de =figura.tex= detendrá o fallará en la compilación del PDF (`C-c C-e l p`) y reportará el error en el buffer de salida de LaTeX.
+
+* 5. Reproducibilidad de un bloque de código en Org-babel
+
+** Por qué no cumple plenamente con la ciencia reproducible
+- Sin el origen o generación de los datos (ni las transformaciones previas), otro investigador no puede verificar ni reconstruir desde cero cómo se obtuvo el vector analizado; el resultado queda atado a un dato no trazable.
+
+** Elementos mínimos para regenerar los resultados
+- El código o consulta reproducible que obtiene/genera los datos de entrada (o la referencia exacta y accesible a los datos brutos), los bloques de preprocesamiento y cálculo en =Org-babel= con sus parámetros explícitos, y las instrucciones/configuración necesarias para ejecutarlos y exportar el documento.

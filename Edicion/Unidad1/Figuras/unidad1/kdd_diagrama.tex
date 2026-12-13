@@ -1,0 +1,65 @@
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    every node/.style={font=\small\sffamily},
+    etapa/.style={
+      rectangle,
+      rounded corners=4pt,
+      draw=blue!60!black,
+      fill=blue!6,
+      thick,
+      minimum width=2.4cm,
+      minimum height=1.15cm,
+      align=center
+    },
+    artefacto/.style={
+      rectangle,
+      draw=gray!65,
+      fill=gray!8,
+      dashed,
+      minimum width=2.2cm,
+      minimum height=0.75cm,
+      align=center,
+      font=\footnotesize\sffamily
+    },
+    flecha/.style={-{Stealth[length=2.5mm]}, thick, draw=blue!70!black},
+    retorno/.style={-{Stealth[length=2.3mm]}, thick, dashed, draw=orange!80!black}
+  ]
+
+    % Nodos principales (etapas KDD)
+    \node[etapa] (sel) {1. Selección\\de Datos};
+    \node[etapa, right=of sel] (pre) {2. Preprocesa-\\miento};
+    \node[etapa, right=of pre] (tra) {3. Transfor-\\mación};
+    \node[etapa, right=of tra] (min) {4. Minería\\de Datos};
+    \node[etapa, right=of min] (eva) {5. Interpretación\\y Evaluación};
+
+    % Artefactos resultantes debajo de cada etapa
+    \node[artefacto, below=0.65cm of sel] (d1) {Datos\\objetivo};
+    \node[artefacto, below=0.65cm of pre] (d2) {Datos\\limpios};
+    \node[artefacto, below=0.65cm of tra] (d3) {Datos\\transformados};
+    \node[artefacto, below=0.65cm of min] (d4) {Patrones /\\Modelos};
+    \node[artefacto, below=0.65cm of eva] (d5) {Conocimiento\\útil};
+
+    % Flechas horizontales principales
+    \draw[flecha] (sel) -- (pre);
+    \draw[flecha] (pre) -- (tra);
+    \draw[flecha] (tra) -- (min);
+    \draw[flecha] (min) -- (eva);
+
+    % Flechas verticales hacia artefactos
+    \draw[flecha] (sel) -- (d1);
+    \draw[flecha] (pre) -- (d2);
+    \draw[flecha] (tra) -- (d3);
+    \draw[flecha] (min) -- (d4);
+    \draw[flecha] (eva) -- (d5);
+
+    % Retroalimentación iterativa de KDD
+    \draw[retorno] (eva.north) -- ++(0,0.65) -| node[pos=0.25, above, font=\footnotesize\itshape, text=orange!80!black] {Proceso iterativo e interactivo (refinamiento)} (sel.north);
+
+  \end{tikzpicture}%
+  }
+  \caption{Etapas del proceso de Descubrimiento de Conocimiento en Bases de Datos (KDD).}
+  \label{fig:proceso_kdd}
+\end{figure}

@@ -1,0 +1,62 @@
+\begin{figure}[H]
+  \centering
+  \resizebox{0.82\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=2.6cm,
+    every node/.style={font=\small\sffamily},
+    fase/.style={
+      rectangle,
+      rounded corners=5pt,
+      draw=teal!65!black,
+      fill=teal!8,
+      thick,
+      minimum width=3.2cm,
+      minimum height=1.25cm,
+      align=center
+    },
+    centro/.style={
+      circle,
+      draw=gray!70!black,
+      fill=gray!10,
+      thick,
+      minimum size=2.3cm,
+      align=center,
+      font=\footnotesize\bfseries\sffamily
+    },
+    ciclo/.style={-{Stealth[length=2.6mm]}, very thick, draw=teal!75!black},
+    iteracion/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=amber!85!black}
+  ]
+
+    % Nodo central: Datos
+    \node[centro] (datos) {Datos};
+
+    % 6 fases dispuestas en ciclo alrededor del centro
+    \node[fase] (neg) at (90:3.7cm)  {1. Comprensión\\del Negocio};
+    \node[fase] (dat) at (30:3.7cm)  {2. Comprensión\\de los Datos};
+    \node[fase] (pre) at (-30:3.7cm) {3. Preparación\\de los Datos};
+    \node[fase] (mod) at (-90:3.7cm) {4. Modelado};
+    \node[fase] (eva) at (-150:3.7cm){5. Evaluación};
+    \node[fase] (des) at (150:3.7cm) {6. Despliegue};
+
+    % Flujo principal en sentido horario
+    \draw[ciclo] (neg) edge[bend left=18] (dat);
+    \draw[ciclo] (dat) edge[bend left=18] (pre);
+    \draw[ciclo] (pre) edge[bend left=18] (mod);
+    \draw[ciclo] (mod) edge[bend left=18] (eva);
+    \draw[ciclo] (eva) edge[bend left=18] (des);
+    \draw[ciclo] (des) edge[bend left=18] (neg);
+
+    % Conexiones suaves con el núcleo de datos
+    \foreach \n in {dat, pre, mod, eva} {
+      \draw[very thin, gray!60, dashed] (datos) -- (\n);
+    }
+
+    % Retroalimentaciones típicas de CRISP-DM
+    \draw[iteracion] (eva) edge[bend right=24] node[left, font=\scriptsize\itshape, text=amber!85!black] {Revisión} (neg);
+    \draw[iteracion] (mod) edge[bend left=22] node[right, font=\scriptsize\itshape, text=amber!85!black] {Ajuste} (pre);
+
+  \end{tikzpicture}%
+  }
+  \caption{Ciclo iterativo de la metodología CRISP-DM.}
+  \label{fig:ciclo_crispdm}
+\end{figure}

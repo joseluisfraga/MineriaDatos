@@ -1,0 +1,24 @@
+#+TITLE: Práctica Unidad 1 — Verificación de Entorno
+#+LANGUAGE: es
+#+OPTIONS: toc:nil num:t
+
+* Verificación de herramientas en shell
+
+#+begin_src shell :results output :exports both
+echo "=== Python 3 ==="
+python3 --version
+
+echo "=== Rscript ==="
+Rscript --version
+
+echo "=== MariaDB ==="
+mariadb --version
+#+end_src
+
+#+RESULTS:
+: === Python 3 ===
+: Python 3.11.11
+: === Rscript ===
+: Rscript (R) version 4.5.0 (2025-04-11)
+: === MariaDB ===
+: mariadb from 11.8.9-MariaDB, client 15.2 for debian-linux-gnu (x86_64) using  EditLine wrapper
