@@ -25,3 +25,10 @@
 - **Soporte:** directorio que contiene archivos varios como de configuraciones iniciales y más.
 
 
+## Tutoriales
+
+1.- Sistema de archivos GNU Linux          (Pendiente)
+2.- Sistema de Bases de Datos: MariaDB     (Hecho)
+3.- Lenguaje de Programación R             (Pendiente)
+4.- Repaso de Python 3                     (Pendiente)
+

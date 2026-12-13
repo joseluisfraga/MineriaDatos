@@ -1,0 +1,80 @@
+% Created 2026-12-12 sáb 19:34
+% Intended LaTeX compiler: pdflatex
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\author{Jose Luis Fraga Almanza}
+\date{\today}
+\title{Nota de Sesión — Unidad 1: Flujos Reproducibles y Ejercicios}
+\hypersetup{
+ pdfauthor={Jose Luis Fraga Almanza},
+ pdftitle={Nota de Sesión — Unidad 1: Flujos Reproducibles y Ejercicios},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={Spanish}}
+\begin{document}
+
+\maketitle
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\section{Integración de MariaDB, Python 3 y Org-babel}
+\label{sec:org7251d9b}
+
+\begin{itemize}
+\item La base de datos relacional se consulta desde \textbf{Org-babel} en \textbf{MariaDB} (base \texttt{md}, usuario \texttt{joseluis}, contraseña \texttt{fcfmuadec}) y sus resultados se pasan a bloques de \texttt{python} para análisis y visualización con \texttt{matplotlib} y \texttt{numpy}.
+\item Cuando un bloque de \texttt{python} con \texttt{:results file} devuelve \texttt{None} en su última expresión, \textbf{Org-babel} imprime \texttt{[[file:None]]}.
+\item Para generar \texttt{figuras\_u1\_muestras.png} de forma limpia sin que \textbf{Org-babel} inserte \texttt{\#+RESULTS:} ni falle al leer el archivo durante la compilación:
+\begin{enumerate}
+\item Ejecutar el bloque de \texttt{python} con \texttt{:results silent :exports none} guardando explícitamente \texttt{figuras\_u1\_muestras.png} en el directorio de trabajo.
+\item Insertar la imagen directamente en el documento mediante un bloque \texttt{\#+begin\_export latex} con \texttt{\textbackslash{}begin\{figure\}[H]} e \texttt{\textbackslash{}includegraphics\{figuras\_u1\_muestras.png\}}.
+\end{enumerate}
+\end{itemize}
+\section{Compilación a PDF desde Emacs}
+\label{sec:org6e8fa42}
+
+\begin{itemize}
+\item Exportar a PDF con \texttt{C-c C-e l p} genera primero el archivo \texttt{.tex} y luego invoca \texttt{pdflatex} / \texttt{latexmk}.
+\item Si no aparece el PDF, revisar el buffer \texttt{*Org PDF LaTeX Output*} para localizar mensajes de error iniciados con \texttt{!}.
+\item Verificar la presencia de \texttt{\textbackslash{}usepackage\{graphicx\}} y que rutas como \texttt{figuras\_u1\_muestras.png} o \texttt{title/LogoFCFM.jpg} existan relativas al directorio del archivo \texttt{.org}.
+\item Evitar caracteres inválidos o conflictos en modo matemático (por ejemplo, revisar el uso de \texttt{\textbackslash{}LaTeX} y el paquete \texttt{mathptmx}).
+\end{itemize}
+\section{Síntesis de los Ejercicios de la Unidad 1}
+\label{sec:org3957a97}
+
+\subsection{Paradigmas de aprendizaje, tipos de tareas y CRISP-DM}
+\label{sec:org25df147}
+\begin{itemize}
+\item Distinguir entre \textbf{paradigmas de aprendizaje} (supervisado vs. no supervisado) y \textbf{tipos de tareas} (clasificación, regresión, agrupamiento/*clustering*, sistemas de recomendación).
+\item Ubicar cada tarea en sus fases de \textbf{CRISP-DM} (preparación de datos, modelado, evaluación y despliegue según corresponda).
+\end{itemize}
+\subsection{Centrado frente a estandarización en una matriz de diseño}
+\label{sec:org884dcfe}
+Para \(X \in \mathbb{R}^{n \times d}\) con media de columna \(\mu_j\) y desviación estándar \(\sigma_j > 0\):
+\begin{itemize}
+\item \textbf{Centrado} (\(\tilde{x}_{i,j} = x_{i,j} - \mu_j\)): traslada el centroide al origen conservando distancias euclidianas y ángulos relativos.
+\item \textbf{Estandarización} (\(z_{i,j} = \frac{x_{i,j} - \mu_j}{\sigma_j}\)): traslada al origen y reescala cada eje de forma independiente, igualando escalas entre variables y modificando distancias/ángulos cuando hay distintas unidades o dispersiones.
+\end{itemize}
+\subsection{Práctica de entorno en \texttt{shell}}
+\label{sec:org1d264e4}
+\begin{itemize}
+\item En \texttt{practica\_u1.org}, utilizar un bloque \texttt{\#+begin\_src shell} para verificar las versiones de \texttt{python3}, \texttt{Rscript} y \texttt{mariadb}, y exportar el resultado a PDF con \texttt{C-c C-e l p}.
+\end{itemize}
+\end{document}
