@@ -1,0 +1,415 @@
+% --------------------------------------------------------------------
+% Nombre: respuestas_fundamentosPy.tex
+% Autor: José Luis Fraga Almanza
+% Fecha: 17 de Diciembre de 2025
+% Descripción: Documento que contiene la definición textual de los
+% ejercicios y sus respuesta para el tema de Fundamentos de Python 3.
+% 
+% Son útiles para enseñar a escribir código en Python 3 y repaso de
+% la programación estructurada en la materia de Análisis Numérico I.
+%% ---------------------------------------------------------------------
+% Plantilla Editada y Configurada por:
+% CoAutor: José Luis Fraga Almanza
+% Fecha: 20/04/2008
+% ---------------------------------------------------------------------
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+% ----------------------------------------------------------------------
+
+
+\documentclass[oneside,problem]{numerico}
+
+\usepackage{apacite} % Bibliografía estilo APA v6
+\usepackage[spanish, english]{babel} % AGREGADO
+\usepackage{float} % AGREGADO
+\selectlanguage{english}
+%\usepackage[figurename=Figura]{caption} % AGREGADO
+\usepackage[spanish,ruled,boxed,vlined]{algorithm2e} %lined,boxed,commentsnumbered,linesnumbered
+
+
+\title{Respuestas Ejercicios}
+\author{}
+\studentID{}
+\instructor{José Luis Fraga Almanza}
+\date{\today}
+\duedate{}
+\assignno{1}
+\semester{FCFM, UAdeC}
+\mainproblem{Fundamentos de Python 3}
+
+\begin{document}
+
+% ----- Agregado para traducir al Español los entornos ----------------
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand\lstlistingname{Código}
+%-----------------------------------------------------------------------
+\maketitle
+
+% \startsolution[print]
+
+\problem{Álgebra}
+\label{problem:0}
+Escriba una función en Python 3 que implemente la evaluación de la siguiente función:
+
+\[ y = f(x)=2x^{2}+1 \]
+
+Además es necesario escribir un programa principal que use la función escrita en Python 3.
+
+\startsolution[print]
+
+Antes de dar respuesta al Problema \ref{problem:0} es importante crear la jerarquía de directorios y archivos con el cual se trabajará. El árbol jerárquico en el sistema operativo es el siguiente:
+
+\begin{lstlisting}[language=bash, caption=Jerarquía de Directorios y Archivos., label={lst:problem1}]
+  joseluis@lucy:Problema1\%
+  .
+  |-- misfunciones.py
+  |-- principal.py
+  
+\end{lstlisting}
+
+El programa principal requerido y escrito en Python 3 se presenta a continuación. En él se hace uso de la función fun\_cuad1(x), además de pedir el valor de la variable independiente $x$, donde $x\in \mathbb{R}$.
+
+\begin{lstlisting}[language=Python, caption=Programa Principal., label={lst:problem1}]
+  '''
+  Nombre: principal.py
+  Fecha: 18 de Diciembre de 2025
+  Autor: Jose Luis Fraga Almanza
+  Descripción: Respuesta al ejercicio 1 del tema de Fundamentos de Python 3.
+  El problema consiste en construir una funcion real de variable real a saber:
+
+  f(x) = 2x^{2} + 1
+
+  El usuario debera usar la funcion fun_cuad1(x) y pedir valores para la variable
+  independiente en este programa principal. Es importante utilizar la metodología
+  modular de Python 3 para implementar lo requerido en el problema.
+
+  '''
+  # -----  Librerias --------------------------------------------------------------
+  import misfunciones
+
+  #--------------------------------------------------------------------------------
+
+  print("**PROGRAMA PRINCIPAL PARA EVALUAR LA FUNCION: **")
+  print("\t f(x) = 2*x**(2) + 1")
+  print("------------------------------------------------")
+
+  x = float(input("Introduzca un valor real para x: "))
+
+  print("La evaluacion de la funcion es: ")
+
+  y = misfunciones.fun_cuad1(x)
+
+  print(y)
+\end{lstlisting}
+
+El siguiente código fuente en Python 3 es la definición de la función fun\_cuad1(x).
+
+\begin{lstlisting}[language=Python, caption=Definición de la función requerida., label={lst:problem1}]
+  '''
+  Nombre: fun_cuad1.py
+  Fecha: 18 de Diciembre de 2025
+  Autor: Jose Luis Fraga Almanza
+  Descripción: Implementación de la funcion:
+
+  f(x) = 2x^{2} + 1
+
+  Datos de entrada: El valor de x que es la variable independiente.
+  Salida: El valor de y que es la variable dependiente.
+
+  En ambos casos la variable es de tipo real.
+
+  '''
+
+  def fun_cuad1(x):
+  y = 2*x**(2) + 1
+  return y
+\end{lstlisting}
+
+Es importante destacar que el archivo .py donde está escrita la función anterior tiene por nombre misfunciones.py y es el nombre que se escribe en el archivo principal para ser llamado como un módulo para Python 3.
+
+\problem{Álgebra, Ecuación algebraica Parte I}
+\label{problem:1}
+
+Este problema ilustra cómo se pueden utilizar las computadoras para resolver ecuaciones algebraicas, incluidas aquellas que no se pueden resolver utilizando métodos directos.
+
+\begin{fancybox}{Expresión Algebraica}
+  Considere la siguiente ecuación:
+
+  \begin{equation}
+    \label{eqn:ecgrado5}
+    x^{5}+3x^{2}-10 = 0
+  \end{equation}
+\end{fancybox}
+
+Resolver esta ecuación implica encontrar los valores de $x$ que cumplen la igualdad. ¿Cómo se resuelve este tipo de ecuación?
+
+\begin{notice}{Teorema fundamental del álgebra}
+  Un polinomio de grado $n$, con coeficientes complejos, tiene exactamente $n$ raíces complejas, contando multiplicidades.
+\end{notice}
+
+\begin{notice}{Ejemplo:}
+  Si tenemos un polinomio de grado 3, como por ejemplo $p(x) = x^{3} + 2x^{2} - 5x - 6$, el Teorema Fundamental del Álgebra nos asegura que tiene tres raíces complejas. Estas raíces pueden ser reales o complejas, pero en total serán tres. 
+\end{notice}
+
+Escriba un programa en Python 3 o en Lenguaje C que utilizando \textbf{sentencias de selección y repetición} encuentre un valor de $x$ que cumpla la igualdad, es decir, resuelva el problema $p(x)=0$.
+
+\startsolution[print]
+
+Esta ecuación no se puede trabajar de forma algebraica de tal forma que se pueda obtener una solución exacta para $x$. Utilizando uno de los tres métodos con los que contaban los científicos podemos observar el comportamiento de la ecuación \ref{eqn:ecgrado5}, es decir, podemos graficar.
+
+\begin{figure}[htp]
+  \centering
+  \includegraphics[scale=0.3]{Figuras/ecgrado5graph1}
+  \caption{Método de graficación para observar caracterísitcas de la ecuación \ref{eqn:ecgrado5}. Fuente: Elaboración propia.}
+  \label{fig:ecgrado5graph}
+\end{figure}
+
+Del gráfico de la Figura \ref{fig:ecgrado5graph} se observa que la ecuación \ref{eqn:ecgrado5} solo cuenta con una raiz real en el intervalo $[1, 2]$. Sin embargo, para poder determinar que valor tiene, es necesario hacer acercamientos sucesivos de la gráfica para observar un intervalo que acote el valor de la raíz buscada. Esto en la actualidad sigue siendo un procedimiento empírico de busqueda de raices.
+
+
+Una forma de determinar la solución o raíz es utilizando una computadora. Con ella se puede escribir un procedimiento repetido de prueba y error (procedimiento iterativo) que aproxime a un valor de $x$ que es la raíz de la ecuación \ref{eqn:ecgrado5} utilizando un valor inicial para $x$ que sucesivamente converja a su solución.
+
+En este sentido, el primer paso es reescribir la ecuación \ref{eqn:ecgrado5} de la siguiente forma:
+
+\begin{align*}
+  x^{5}+3x^{2}-10 &= 0 \\
+  x^{5}+3x^{2}    &= 10 \\
+  x^{5}           &= 10 - 3x^{2} \\
+  x              &= \sqrt[5]{10 - 3x^{2}}\\
+\end{align*}
+
+Una forma algebraica que expresará mejor la forma numérica de la ecuación \ref{eqn:ecgrado5} es la siguiente forma:
+
+
+\begin{equation}
+  \label{eqn:ecgrado5b}
+  x = (10-3x^{2})^{\frac{1}{5}}
+\end{equation}
+
+Ahora se utiliza la ecuación \ref{eqn:ecgrado5b} y un valor inicial de $x$ digamos $x = 1$ para obtener valores de $x$ sucesivos hasta encontrar la raíz. Es decir:
+
+\begin{fancybox}{Ejemplo del proceso iterativo}
+  \label{ejem:metodoitera}
+  \begin{align}
+    x &= 1 \\
+    x &= [10-3(1)^{2}]^{\frac{1}{5}} = 1.47577 \\
+    x &= [10-3(1.47577)^{2}]^{\frac{1}{5}} = 1.28225 \\
+    x &= [10-3(1.28225)^{2}]^{\frac{1}{5}} = 1.38344 \\
+    x &= [10-3(1.38344)^{2}]^{\frac{1}{5}} = 1.33613 \\
+        \ldots & \ldots\\
+  \end{align}
+\end{fancybox}
+
+Utilice el interprete de Python 3 para repoducir los cálculos sucesivos del Ejemplo \ref{ejem:metodoitera}. ¿Cuántos pasos o iteraciones se debe dar? ¿Cómo puede saber que los valores sucesivos están siendo correctos?. Diseñe un algoritmo donde se utilicen las sentencias de control para reproducir los pasos del procedimiento iterativo e implemente dicho algoritmo en Python 3. 
+
+El algoritmo que se utilizará para encontrar valor de $x$ consiste en los siguientes pasos:
+
+\begin{algorithm}[htp]
+  \caption{Proceso Iterativo}
+  \label{alg:metodoitera1}
+  \textbf{Paso 1:} Declarar las variables indicador y numiter.
+
+  \textbf{Paso 2:} Asignar el valor de True a la variable indicador y 0 a la variable numiter.
+  
+  \textbf{Paso 3:} Leer el valor inicial (primer valor para $x$).
+  
+  \textbf{Paso 4:} \While{indicador == True}{
+    \textbf{Paso 4.1:} Incrementar el valor de la variable numiter en 1.
+
+    \textbf{Paso 4.2:} Asignar FALSE a indicador si el nuevo valor de numiter es igual a 50
+
+    \textbf{Paso 4.3:} Calcular el valor de aproximado de $x$.
+
+    \uSSi{x > 0}{
+      \textbf{Paso 4.3.1:} Calcular un nuevo valor para $x$.
+
+      \textbf{Paso 4.3.2:} Imprimir el valor de numiter.
+
+      \textbf{Paso 4.3.3:} Imprimir el valor de $x$ actual.
+
+      \textbf{Paso 4.3.4:} Calcular el error.
+      \uSSi{$error > 0.00001$}{
+        x = xactual
+      }
+      \Otro{
+        \textbf{Paso 4.3.5:} Imprimir valor actual de $x$ y numiter.
+        
+        \textbf{Paso 4.3.6:} Asignar el valor de FALSE a indicador.
+      }
+    }
+    \Otro{
+      \textbf{Paso 4.4:} Imprimir un mensaje de error NUMEROS FUERA DE RANGO.
+      
+      \textbf{Paso 4.5:} Asignar el valor de FALSE a indicador.
+    }
+    
+  }  % Fin del While
+  \SSi{$(numiter == 50) || (error > 0.00001)$}{
+    \textbf{Paso 5:} Imprimir un mensaje de error CONVERGENCIA NO OBTENIDA 
+  }
+\end{algorithm}
+
+En este algoritmo, la última condición es la encargada de impedir que se continuen haciendo los cálculos indeterminadamente en el caso de que los resultados obtenidos no converjan. La implementación del Algoritmo \ref{alg:metodoitera1} en Python 3 es el siguiente:
+
+\begin{lstlisting}[language=Python, caption=Calculo de la raíz de una ecuación algebraica de 5 grado., label={lst:problem1}]
+
+# --- Libreria -------------------------------------------------------
+import math
+
+# --- Variables -----------------------------------------------------
+indicador = True
+numiter = 0
+error = 0.0
+
+# --- Pedimento del valor inicial ----------------------------------
+x0 = float(input("Introduzca un valor inicial para x: "))
+
+# --- Proceso Iterativo --------------------------------------------
+while indicador:
+    numiter = numiter + 1
+
+    if (numiter == 50):
+        indicador = False
+
+    x = 10.0 - 3*x0**(2)
+
+    if (x > 0):
+        xraiz = x**(0.2)
+       # print("%d \t %f"%(numiter,xr))
+        print("Iter: %d"%(numiter))
+        print("\t x = %f"%(xraiz))
+        error = math.fabs(xraiz - x0)
+
+        if (error > 0.00001):
+            x0 = xraiz
+        else:
+            indicador = False
+            print("Raiz: %f"%(xraiz))
+            print("Num. Iteraciones: %d"%(numiter))
+    else:
+        indicador = False
+        print("Numero Fuera de Rango")
+        print("Intenta con otro valor inicial")
+
+if (numiter == 50) or (error > 0.00001):
+    print("Convergencia no obtenida tras 50 iteraciones")
+\end{lstlisting}
+
+
+\problem{Álgebra, Ecuación algebraica Parte II}
+\label{problem:2}
+
+En base a la respuesta del problema \ref{problem:3} sobre la ecuación  $x^{5}+3x^{2}-10=0$, el problema se puede reescribir en la siguiente forma:
+
+\begin{fancybox}{Ecuación Reescrita}
+  \begin{equation}
+    \label{eq:algebraica1}
+    x = \sqrt{\frac{10-x^{5}}{3}}
+  \end{equation}
+\end{fancybox}
+
+Reescribir el programa del problema \ref{problem:3} utilizando esta nueva forma. Ejecutar el programa y comparar los resultados calculados con los que se obtienen del problema anterior.
+
+\begin{itemize}
+\item ¿Las soluciones de ambas respuestas son similares?       %¿Por qué son diferentes los resultados?
+\item ¿Generan siempre las computadoras respuestas correctas?
+\end{itemize}
+
+
+\startsolution[print]
+
+\begin{lstlisting}[language=Python, caption=Modificación de la forma de calcular la raíz de la expresión algebraica., label={lst:problem2}]
+
+# --- Libreria -------------------------------------------------------
+import math
+
+# --- Variables -----------------------------------------------------
+indicador = True
+numiter = 0
+error = 0.0
+
+# --- Pedimento del valor inicial ----------------------------------
+x0 = float(input("Introduzca un valor inicial para x: "))
+
+# --- Proceso Iterativo --------------------------------------------
+while indicador:
+    numiter = numiter + 1
+
+    if (numiter == 50):
+        indicador = False
+
+    x = (10.0 - x0**(5))**(0.5) 
+
+    if (x > 0):
+        xraiz = x**(0.2)
+       # print("%d \t %f"%(numiter,xr))
+        print("Iter: %d"%(numiter))
+        print("\t x = %f"%(xraiz))
+        error = math.fabs(xraiz - x0)
+\end{lstlisting}
+
+
+\problem{Álgebra, Ecuación algebraica Parte III}
+\label{problem:3}
+
+Modificar el programa del problema \ref{problem:3}, reemplazando la instrucción \textit{while} por una \textit{do-while}.
+
+\begin{itemize}
+\item ¿Esposible usar un do-while en Python 3? Si es así, implemente la solución usando lo que encontró en su consulta.
+\end{itemize}
+
+\startsolution[print]
+
+Si es posible utilizar una forma emulada del ciclo do-while. Sin embargo, esto depende del tipo de problema que se resolverá, por ejemplo, en este problema ya esta dedinido la estructura do-while en el problema y no es necesario expresarlo de forma explícita. La respuesta natural de este problema implica el uso del while y do-while emulado.
+
+
+\problem{Álgebra, Ecuación algebraica Parte IV}
+\label{problem:4}
+
+Modificar el programa del problema \ref{problem:3}, reemplazando la intrucción \textit{while} por una \textit{for}. Comparar el uso de las intrucciones \textit{for}, \textit{while} y \textit{do-while}. ¿Qué versión se prefiere?¿Por qué?
+
+\startsolution[print]
+
+El uso del ciclo for en Python no es necesaria por la forma en que está definida la forma de calcular la raíz de la ecaución algebraica. Además de que esta forma de dar solución al problema NO cumple con la definición del ciclo for en Python. Por lo tanto, la versión de la estructura while es la más adecuada.
+
+
+\problem{Los números de Perrin}
+\label{problm:1}
+
+Usando los números de Perrin, escriba dos programas en Python 3 que impriman la siguiente razón:
+
+\begin{fancybox}{Definición de sucesión $q_{n}$}
+  \begin{equation}
+    \label{eq:razonperrin}
+    q_{n} = \frac{v_{n}}{v_{n-1}}
+  \end{equation}
+
+\end{fancybox}
+
+\begin{enumerate}
+\item El primer programa se detiene dado $v_{n-1} > 10^{8}$.
+\item El segundo imprimirá solo 50 términos de $q_{n}$ con $n\geq 3$.
+\item Demuestre que si $q_{n}$ converge lo hará para una raíz de
+  \begin{equation}
+    \label{eqn:ec3ergrado}
+    x^{3}-x-1=0
+  \end{equation}
+  %\[ 1 - \frac{1}{x^{2}}-\frac{1}{x^{3}} = 0 \]
+
+\end{enumerate}
+
+\startsolution[print]
+
+La respuesta aun no esta escrita en LaTeX pero se tiene en un archivo PDF llamado: RPerrinRespuesta.pdf
+
+
+
+
+% % ---- Bibliografia ----------------------------------------
+% \bibliographystyle{apacite}
+% \bibliography{Bibliografia/bibliografiaejerciciosicc.bib}
+
+ 
+\end{document}
+

@@ -1,0 +1,65 @@
+Pseudocódigo
+Este esquema describe la lógica algorítmica sin depender estrictamente de la sintaxis de un lenguaje:
+
+Inicio de la función con un parámetro n
+
+Inicializar variables:
+
+v0 ← 3
+
+v1 ← 0
+
+v2 ← 2
+
+Casos Base:
+
+Si n es igual a 0, devolver v0
+
+Si n es igual a 1, devolver v1
+
+Si n es igual a 2, devolver v2
+
+Bucle de cálculo (mientras n ≥ 3):
+
+Calcular temp ← v1 + v0
+
+Actualizar valores para la siguiente iteración:
+
+v0 ← v1
+
+v1 ← v2
+
+v2 ← temp
+
+Reducir n en 1
+
+Devolver el valor final de v2
+
+def calcular_secuencia(n):
+    v0 = 3
+    v1 = 0
+    v2 = 2
+    
+    # Casos iniciales
+    if n == 0:
+        return v0
+    if n == 1:
+        return v1
+    if n == n == 2:
+        return v2
+    
+    # Proceso iterativo
+    while n >= 3:
+        temp = v1 + v0
+        v0 = v1
+        v1 = v2
+        v2 = temp
+        n -= 1
+        
+    return v2
+
+# Ejemplo de uso:
+# print(calcular_secuencia(3)) # Debería devolver 3 (0 + 3)
+
+
+Notas sobre el código:La lógica de actualización: Este script suma los dos términos anteriores más lejanos para generar el nuevo, lo cual es característico de sucesiones matemáticas específicas.Eficiencia: Al usar un bucle while, la complejidad es lineal, $O(n)$, lo cual es mucho más eficiente que una solución recursiva simple.

@@ -1,0 +1,169 @@
+\message{ !name(respuestas_fundamentosPy.tex)}
+\message{ !name(respuestas_fundamentosPy.tex) !offset(-2) }
+% --------------------------------------------------------------------
+% Nombre: respuestas_fundamentosPy.tex
+% Autor: José Luis Fraga Almanza
+% Fecha: 17 de Diciembre de 2025
+% Descripción: Documento que contiene la definición textual de los
+% ejercicios y sus respuesta para el tema de Fundamentos de Python 3.
+% 
+% Son útiles para enseñar a escribir código en Python 3 y repaso de
+% la programación estructurada en la materia de Análisis Numérico I.
+%% ---------------------------------------------------------------------
+% Plantilla Editada y Configurada por:
+% CoAutor: José Luis Fraga Almanza
+% Fecha: 20/04/2008
+% ---------------------------------------------------------------------
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+% ----------------------------------------------------------------------
+
+
+\documentclass[oneside,problem]{numerico}
+
+\usepackage{apacite} % Bibliografía estilo APA v6
+\usepackage[spanish, english]{babel} % AGREGADO
+\usepackage{float} % AGREGADO
+\selectlanguage{english}
+%\usepackage[figurename=Figura]{caption} % AGREGADO
+
+
+
+\title{Respuestas Ejercicios}
+\author{}
+\studentID{}
+\instructor{José Luis Fraga Almanza}
+\date{\today}
+\duedate{}
+\assignno{1}
+\semester{FCFM, UAdeC}
+\mainproblem{Fundamentos de Python 3}
+
+\begin{document}
+
+% ----- Agregado para traducir al Español los entornos ----------------
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand\lstlistingname{Código}
+%-----------------------------------------------------------------------
+\maketitle
+
+% \startsolution[print]
+
+\problem{Álgebra}
+\label{problem:0}
+Escriba una función en Python 3 que implemente la evaluación de la siguiente función:
+
+\[ y = f(x)=2x^{2}+1 \]
+
+Además es necesario escribir un programa principal que use la función escrita en Python 3.
+
+\startsolution[print]
+
+Antes de dar respuesta al Problema \ref{problem:0} es importante crear la jerarquía de directorios y archivos con el cual se trabajará. El árbol jerárquico en el sistema operativo es el siguiente:
+
+\begin{lstlisting}[language=bash, caption=Jerarquía de Directorios y Archivos., label={lst:problem1}]
+  joseluis@lucy:Problema1\%
+  .
+  |-- misfunciones.py
+  |-- principal.py
+  
+\end{lstlisting}
+
+El programa principal requerido y escrito en Python 3 se presenta a continuación. En él se hace uso de la función fun\_cuad1(x), además de pedir el valor de la variable independiente $x$, donde $x\in \mathbb{R}$.
+
+\begin{lstlisting}[language=Python, caption=Programa Principal., label={lst:problem1}]
+  '''
+  Nombre: principal.py
+  Fecha: 18 de Diciembre de 2025
+  Autor: Jose Luis Fraga Almanza
+  Descripción: Respuesta al ejercicio 1 del tema de Fundamentos de Python 3.
+  El problema consiste en construir una funcion real de variable real a saber:
+
+  f(x) = 2x^{2} + 1
+
+  El usuario debera usar la funcion fun_cuad1(x) y pedir valores para la variable
+  independiente en este programa principal. Es importante utilizar la metodología
+  modular de Python 3 para implementar lo requerido en el problema.
+
+  '''
+  # -----  Librerias --------------------------------------------------------------
+  import misfunciones
+
+  #--------------------------------------------------------------------------------
+
+  print("**PROGRAMA PRINCIPAL PARA EVALUAR LA FUNCION: **")
+  print("\t f(x) = 2*x**(2) + 1")
+  print("------------------------------------------------")
+
+  x = float(input("Introduzca un valor real para x: "))
+
+  print("La evaluacion de la funcion es: ")
+
+  y = misfunciones.fun_cuad1(x)
+
+  print(y)
+\end{lstlisting}
+
+El siguiente código fuente en Python 3 es la definición de la función fun\_cuad1(x).
+
+\begin{lstlisting}[language=Python, caption=Definición de la función requerida., label={lst:problem1}]
+  '''
+  Nombre: fun_cuad1.py
+  Fecha: 18 de Diciembre de 2025
+  Autor: Jose Luis Fraga Almanza
+  Descripción: Implementación de la funcion:
+
+  f(x) = 2x^{2} + 1
+
+  Datos de entrada: El valor de x que es la variable independiente.
+  Salida: El valor de y que es la variable dependiente.
+
+  En ambos casos la variable es de tipo real.
+
+  '''
+
+  def fun_cuad1(x):
+  y = 2*x**(2) + 1
+  return y
+\end{lstlisting}
+
+Es importante destacar que el archivo .py donde está escrita la función anterior tiene por nombre misfunciones.py y es el nombre que se escribe en el archivo principal para ser llamado como un módulo para Python 3.
+
+\problem{Álgebra, Ecuación algebraica Parte I}
+\label{problem:1}
+
+Este problema ilustra cómo se pueden utilizar las computadoras para resolver ecuaciones algebraicas, incluidas aquellas que no se pueden resolver utilizando métodos directos.
+
+\begin{fancybox}{Expresión Algebraica}
+  Considere la siguiente ecuación:
+
+  \begin{equation}
+    \label{eq:ecgrado5}
+    x^{5}+3x^{2}-10 = 0
+  \end{equation}
+\end{fancybox}
+
+Resolver esta ecuación implica encontrar los valores de $x$ que cumplen la igualdad. ¿Cómo se resuelve este tipo de ecuación?
+
+\begin{notice}{Teorema fundamental del álgebra}
+  Un polinomio de grado $n$, con coeficientes complejos, tiene exactamente $n$ raíces complejas, contando multiplicidades.
+\end{notice}
+
+\begin{notice}{Ejemplo:}
+  Si tenemos un polinomio de grado 3, como por ejemplo p(x) = x³ + 2x² - 5x - 6, el Teorema Fundamental del Álgebra nos asegura que tiene tres raíces complejas. Estas raíces pueden ser reales o complejas, pero en total serán tres. 
+\end{notice}
+
+Escriba un programa que utilizando sentencias de selección y repetición que encuentre los valores de $x$ que cumplan la igualdad, es decir,  resuelva el problema $p(x)=0$.
+
+
+
+% % ---- Bibliografia ----------------------------------------
+% \bibliographystyle{apacite}
+% \bibliography{Bibliografia/bibliografiaejerciciosicc.bib}
+
+ 
+\end{document}
+
+
+\message{ !name(respuestas_fundamentosPy.tex) !offset(-169) }
