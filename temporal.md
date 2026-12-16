@@ -1,24 +1,20 @@
 # MD Temporal
 Es una lista temporal para generar los commits de repositiorio.
 
+Revisando el repositorio
 
 Diapositivas
 
-1. Escribiendo la Unidad 1 en RevealJS.
-2. Se escribe el archivo relatoSaltilloViejo.md que sirve como
-   relato y ejemplo de los sistemas de recomendación que se
-   presenta en la Motivación.
-3. Se agrega una tabla de técnicas para trabajar con el diluvio
-   de datos que se presenta hoy en día en KDD.
+1.- Se agragan las diapositivas de Lenguaje SQL MariaDB
+2.- Se escribe el documento: instruccionesusuariosMDB.org
+3.- Obtener una base de datos pequeña para trabajar con ella
 
-Estructura de Directorios
+Estructura de directorios
 
-2. Se crea el directorio Ejercicios.
+1.- Se tiene varios archivos en el directorio Tutoriales/MariaDBTutorial
+   * Los archivos org son esbosos de como iniciar con MariaDB.
 
-    .
-    └── Preliminares_Ejercicios
-    ├── ejercicios_fundamentosPy.pdf
-    └── RespuestasActividades
+Consultas
 
-    Los ejercicios son de diagnostico para alumos de física y matemáticas.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
-
+1.- ¿Qué es una base de datos relacional?
+2.- Ejemplo

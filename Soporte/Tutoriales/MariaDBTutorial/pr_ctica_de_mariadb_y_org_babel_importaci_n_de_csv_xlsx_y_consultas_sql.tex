@@ -1,0 +1,313 @@
+% Created 2026-12-16 mié 08:04
+% Intended LaTeX compiler: pdflatex
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\setlength{\parskip}{0.5em}
+\author{Curso de Minería de Datos}
+\date{\today}
+\title{Práctica de MariaDB y Org-babel: Importación de Datos y Consultas SQL}
+\hypersetup{
+ pdfauthor={Curso de Minería de Datos},
+ pdftitle={Práctica de MariaDB y Org-babel: Importación de Datos y Consultas SQL},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={Emacs 30.1 (Org mode 9.7.11)}, 
+ pdflang={Spanish}}
+\begin{document}
+
+\maketitle
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\section{Objetivo y Descripción del Conjunto de Datos}
+\label{sec:org4e8a82c}
+
+El objetivo de esta práctica es importar conjuntos de datos tabulares pequeños desde archivos \texttt{.csv} y \texttt{.xlsx} hacia \textbf{MariaDB}, ejecutar consultas analíticas progresivas (filtrado, agrupamiento, uniones, subconsultas y vistas) e integrar los resultados en \textbf{Python 3} dentro de un documento reproducible de \textbf{Org-mode}.
+
+Se trabaja con dos fuentes sobre el desempeño de \(12\) estudiantes:
+
+\begin{itemize}
+\item \texttt{rendimiento\_estudiantes.csv}: tabla principal con \(12\) filas y \(7\) columnas (\texttt{id\_estudiante}, \texttt{nombre}, \texttt{semestre}, \texttt{promedio\_carrera}, \texttt{horas\_estudio\_sem}, \texttt{asistencia\_pct}, \texttt{calificacion\_final}).
+\item \texttt{rendimiento\_estudiantes.xlsx}: libro de Excel con dos hojas: \texttt{estudiantes} (\(12\) registros) y \texttt{practicas} (\(36\) registros con \texttt{id\_estudiante}, \texttt{modulo} y \texttt{calificacion}).
+\end{itemize}
+\section{Creación de la Base de Datos y Tablas Relacionales}
+\label{sec:org6e63c9a}
+
+En primer lugar, creamos la base de datos \texttt{mineria\_datos} (si aún no existe) y definimos las tablas \texttt{estudiantes} y \texttt{practicas} vinculadas mediante clave foránea:
+
+\begin{verbatim}
+CREATE DATABASE IF NOT EXISTS mineria_datos
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE mineria_datos;
+
+DROP TABLE IF EXISTS practicas;
+DROP TABLE IF EXISTS estudiantes;
+
+CREATE TABLE estudiantes (
+    id_estudiante INT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL,
+    semestre INT NOT NULL,
+    promedio_carrera DECIMAL(4,1) NOT NULL,
+    horas_estudio_sem INT NOT NULL,
+    asistencia_pct DECIMAL(4,1) NOT NULL,
+    calificacion_final DECIMAL(4,1) NOT NULL
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE practicas (
+    id_practica INT AUTO_INCREMENT PRIMARY KEY,
+    id_estudiante INT NOT NULL,
+    modulo VARCHAR(30) NOT NULL,
+    calificacion DECIMAL(4,1) NOT NULL,
+    CONSTRAINT fk_practica_estudiante
+        FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id_estudiante)
+        ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+\end{verbatim}
+\section{Importación de los Archivos CSV y XLSX}
+\label{sec:orgbe9bcbd}
+
+\subsection{Opción A: Carga directa desde CSV mediante \texttt{LOAD DATA LOCAL INFILE}}
+\label{sec:org903f181}
+
+Si deseas cargar únicamente la tabla principal desde el archivo delimitado por comas (\texttt{rendimiento\_estudiantes.csv}), asegúrate de colocar la ruta absoluta del archivo en el bloque siguiente:
+
+\begin{verbatim}
+LOAD DATA LOCAL INFILE '/ruta/a/rendimiento_estudiantes.csv'
+INTO TABLE estudiantes
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES
+(id_estudiante, nombre, semestre, promedio_carrera, horas_estudio_sem, asistencia_pct, calificacion_final);
+
+SELECT COUNT(*) AS total_estudiantes_csv FROM estudiantes;
+\end{verbatim}
+\subsection{Opción B: Carga completa desde Excel (\texttt{xlsx}) con Python 3}
+\label{sec:orga0dc9cc}
+
+Para importar ambas hojas del libro \texttt{rendimiento\_estudiantes.xlsx} (\texttt{estudiantes} y \texttt{practicas}) de forma reproducible, utilizamos \texttt{pandas} y \texttt{pymysql}:
+
+\begin{verbatim}
+import pandas as pd
+import pymysql
+
+archivo_xlsx = "rendimiento_estudiantes.xlsx"
+df_est = pd.read_excel(archivo_xlsx, sheet_name="estudiantes")
+df_prac = pd.read_excel(archivo_xlsx, sheet_name="practicas")
+
+conn = pymysql.connect(
+    host="localhost",
+    user="alumno_md",
+    password="ClaveSegura2026!",
+    database="mineria_datos",
+    charset="utf8mb4",
+)
+
+try:
+    with conn.cursor() as cur:
+        cur.executemany(
+            """
+            INSERT INTO estudiantes
+                (id_estudiante, nombre, semestre, promedio_carrera, horas_estudio_sem, asistencia_pct, calificacion_final)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                nombre = VALUES(nombre),
+                semestre = VALUES(semestre),
+                promedio_carrera = VALUES(promedio_carrera),
+                horas_estudio_sem = VALUES(horas_estudio_sem),
+                asistencia_pct = VALUES(asistencia_pct),
+                calificacion_final = VALUES(calificacion_final)
+            """,
+            [tuple(r) for r in df_est.itertuples(index=False)],
+        )
+
+        cur.execute("TRUNCATE TABLE practicas;")
+        cur.executemany(
+            """
+            INSERT INTO practicas (id_estudiante, modulo, calificacion)
+            VALUES (%s, %s, %s)
+            """,
+            [tuple(r) for r in df_prac.itertuples(index=False)],
+        )
+
+    conn.commit()
+    print(f"Estudiantes cargados: {len(df_est)}")
+    print(f"Registros de prácticas cargados: {len(df_prac)}")
+finally:
+    conn.close()
+\end{verbatim}
+\section{Consultas Básicas y Filtrado Condicional}
+\label{sec:org33e7a0f}
+
+\subsection{Proyección, ordenamiento y columnas calculadas}
+\label{sec:orgf036543}
+
+Consultamos los datos de los estudiantes ordenados por calificación final y calculamos la diferencia entre su calificación final en el curso y su promedio acumulado de carrera:
+
+\begin{verbatim}
+SELECT
+    id_estudiante,
+    nombre,
+    semestre,
+    promedio_carrera,
+    calificacion_final,
+    ROUND(calificacion_final - promedio_carrera, 2) AS diferencia_vs_promedio
+FROM estudiantes
+ORDER BY calificacion_final DESC;
+\end{verbatim}
+\subsection{Filtrado múltiple y clasificación con \texttt{CASE}}
+\label{sec:org33094df}
+
+Clasificamos el nivel de desempeño de cada estudiante y filtramos a quienes tienen asistencia igual o superior a \(85\%\):
+
+\begin{verbatim}
+SELECT
+    nombre,
+    semestre,
+    horas_estudio_sem,
+    asistencia_pct,
+    calificacion_final,
+    CASE
+        WHEN calificacion_final >= 9.0 THEN 'Sobresaliente'
+        WHEN calificacion_final >= 8.0 THEN 'Notable'
+        ELSE 'Suficiente'
+    END AS nivel_desempeno
+FROM estudiantes
+WHERE asistencia_pct >= 85.0
+ORDER BY calificacion_final DESC, horas_estudio_sem DESC;
+\end{verbatim}
+\section{Consultas Intermedias: Agregaciones, Uniones, Subconsultas y Vistas}
+\label{sec:orgc192aec}
+
+\subsection{Agregaciones por semestre y por módulo práctico}
+\label{sec:org0b61fa7}
+
+Calculamos estadísticas descriptivas por semestre y el rendimiento promedio en cada módulo práctico (\texttt{SQL}, \texttt{Python}, \texttt{R}):
+
+\begin{verbatim}
+-- Resumen por semestre
+SELECT
+    semestre,
+    COUNT(*) AS total_estudiantes,
+    ROUND(AVG(horas_estudio_sem), 2) AS prom_horas_estudio,
+    ROUND(AVG(asistencia_pct), 2) AS prom_asistencia,
+    ROUND(AVG(calificacion_final), 2) AS prom_calif_final,
+    MIN(calificacion_final) AS min_calif,
+    MAX(calificacion_final) AS max_calif
+FROM estudiantes
+GROUP BY semestre
+ORDER BY semestre;
+
+-- Resumen por módulo de práctica
+SELECT
+    modulo,
+    COUNT(*) AS entregas,
+    ROUND(AVG(calificacion), 2) AS promedio_modulo,
+    ROUND(STDDEV_SAMP(calificacion), 2) AS desviacion_estandar
+FROM practicas
+GROUP BY modulo
+ORDER BY promedio_modulo DESC;
+\end{verbatim}
+\subsection{Subconsulta escalar: estudiantes por encima del promedio global}
+\label{sec:orge860ea9}
+
+Una \textbf{subconsulta} dentro de \texttt{WHERE} permite comparar cada observación contra una métrica calculada dinámicamente sobre toda la tabla:
+
+\begin{verbatim}
+SELECT
+    nombre,
+    semestre,
+    horas_estudio_sem,
+    calificacion_final
+FROM estudiantes
+WHERE calificacion_final > (
+    SELECT AVG(calificacion_final) FROM estudiantes
+)
+ORDER BY calificacion_final DESC;
+\end{verbatim}
+\subsection{Uniones (\texttt{JOIN}) y creación de una vista reutilizable (\texttt{CREATE VIEW})}
+\label{sec:orgaab8583}
+
+Integramos la tabla \texttt{estudiantes} con \texttt{practicas} y guardamos una vista llamada \texttt{vista\_perfil\_academico} que resume el desempeño general y por módulo de cada estudiante:
+
+\begin{verbatim}
+CREATE OR REPLACE VIEW vista_perfil_academico AS
+SELECT
+    e.id_estudiante,
+    e.nombre,
+    e.semestre,
+    e.horas_estudio_sem,
+    e.asistencia_pct,
+    e.calificacion_final,
+    ROUND(AVG(p.calificacion), 2) AS promedio_practicas,
+    MAX(CASE WHEN p.modulo = 'SQL' THEN p.calificacion END) AS nota_sql,
+    MAX(CASE WHEN p.modulo = 'Python' THEN p.calificacion END) AS nota_python,
+    MAX(CASE WHEN p.modulo = 'R' THEN p.calificacion END) AS nota_r
+FROM estudiantes e
+JOIN practicas p ON e.id_estudiante = p.id_estudiante
+GROUP BY
+    e.id_estudiante,
+    e.nombre,
+    e.semestre,
+    e.horas_estudio_sem,
+    e.asistencia_pct,
+    e.calificacion_final;
+
+SELECT * FROM vista_perfil_academico ORDER BY calificacion_final DESC;
+\end{verbatim}
+\section{Análisis Exploratorio en Python 3 desde Org-babel}
+\label{sec:org3b547d3}
+
+Finalmente, extraemos los registros consolidados de \texttt{vista\_perfil\_academico} y calculamos la matriz de correlación lineal en \textbf{Python 3}:
+
+\begin{verbatim}
+SELECT
+    horas_estudio_sem,
+    asistencia_pct,
+    promedio_practicas,
+    calificacion_final
+FROM vista_perfil_academico
+ORDER BY id_estudiante;
+\end{verbatim}
+
+\begin{verbatim}
+import pandas as pd
+
+columnas = ["horas_estudio_sem", "asistencia_pct", "promedio_practicas", "calificacion_final"]
+df = pd.DataFrame(tabla, columns=columnas).astype(float)
+
+print("Resumen estadístico:")
+print(df.describe().round(2))
+
+print("\nMatriz de correlación de Pearson:")
+print(df.corr().round(3))
+\end{verbatim}
+\section{Ejercicios Propuestos}
+\label{sec:org7f5210f}
+
+\begin{enumerate}
+\item Escribe una consulta SQL utilizando la vista \texttt{vista\_perfil\_academico} para identificar qué estudiantes obtuvieron una calificación en \texttt{SQL} superior a su calificación en \texttt{Python}.
+\item Mediante una expresión de tabla común (\texttt{WITH}), calcula el promedio de horas de estudio por semestre y muestra únicamente a los estudiantes que estudian más horas que el promedio de su propio semestre.
+\item Agrega un bloque de \textbf{Python 3} en Org-babel que genere un diagrama de dispersión entre \texttt{horas\_estudio\_sem} y \texttt{calificacion\_final}, guarde la figura como \texttt{dispersion\_estudio.png} y la incorpore en el documento compilado a PDF.
+\end{enumerate}
+\end{document}

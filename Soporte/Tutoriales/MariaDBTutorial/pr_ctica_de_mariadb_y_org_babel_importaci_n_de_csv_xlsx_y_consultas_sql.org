@@ -1,0 +1,283 @@
+#+TITLE: Práctica de MariaDB y Org-babel: Importación de Datos y Consultas SQL
+#+AUTHOR: Curso de Minería de Datos
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [12pt]
+
+#+LATEX_HEADER: \usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{mathptmx}
+#+LATEX_HEADER: \usepackage{amsmath,amsfonts,amssymb}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{float}
+#+LATEX_HEADER: \setlength{\parskip}{0.5em}
+
+* Objetivo y Descripción del Conjunto de Datos
+
+El objetivo de esta práctica es importar conjuntos de datos tabulares pequeños desde archivos =.csv= y =.xlsx= hacia *MariaDB*, ejecutar consultas analíticas progresivas (filtrado, agrupamiento, uniones, subconsultas y vistas) e integrar los resultados en *Python 3* dentro de un documento reproducible de *Org-mode*.
+
+Se trabaja con dos fuentes sobre el desempeño de $12$ estudiantes:
+
+- =rendimiento_estudiantes.csv=: tabla principal con $12$ filas y $7$ columnas (=id_estudiante=, =nombre=, =semestre=, =promedio_carrera=, =horas_estudio_sem=, =asistencia_pct=, =calificacion_final=).
+- =rendimiento_estudiantes.xlsx=: libro de Excel con dos hojas: =estudiantes= ($12$ registros) y =practicas= ($36$ registros con =id_estudiante=, =modulo= y =calificacion=).
+
+* Creación de la Base de Datos y Tablas Relacionales
+
+En primer lugar, creamos la base de datos =mineria_datos= (si aún no existe) y definimos las tablas =estudiantes= y =practicas= vinculadas mediante clave foránea:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -B
+CREATE DATABASE IF NOT EXISTS mineria_datos
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE mineria_datos;
+
+DROP TABLE IF EXISTS practicas;
+DROP TABLE IF EXISTS estudiantes;
+
+CREATE TABLE estudiantes (
+    id_estudiante INT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL,
+    semestre INT NOT NULL,
+    promedio_carrera DECIMAL(4,1) NOT NULL,
+    horas_estudio_sem INT NOT NULL,
+    asistencia_pct DECIMAL(4,1) NOT NULL,
+    calificacion_final DECIMAL(4,1) NOT NULL
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE practicas (
+    id_practica INT AUTO_INCREMENT PRIMARY KEY,
+    id_estudiante INT NOT NULL,
+    modulo VARCHAR(30) NOT NULL,
+    calificacion DECIMAL(4,1) NOT NULL,
+    CONSTRAINT fk_practica_estudiante
+        FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id_estudiante)
+        ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+#+end_src
+
+* Importación de los Archivos CSV y XLSX
+
+** Opción A: Carga directa desde CSV mediante =LOAD DATA LOCAL INFILE=
+
+Si deseas cargar únicamente la tabla principal desde el archivo delimitado por comas (=rendimiento_estudiantes.csv=), asegúrate de colocar la ruta absoluta del archivo en el bloque siguiente:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos --local-infile=1 -B
+LOAD DATA LOCAL INFILE '/ruta/a/rendimiento_estudiantes.csv'
+INTO TABLE estudiantes
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES
+(id_estudiante, nombre, semestre, promedio_carrera, horas_estudio_sem, asistencia_pct, calificacion_final);
+
+SELECT COUNT(*) AS total_estudiantes_csv FROM estudiantes;
+#+end_src
+
+** Opción B: Carga completa desde Excel (=xlsx=) con Python 3
+
+Para importar ambas hojas del libro =rendimiento_estudiantes.xlsx= (=estudiantes= y =practicas=) de forma reproducible, utilizamos =pandas= y =pymysql=:
+
+#+begin_src python :results output
+import pandas as pd
+import pymysql
+
+archivo_xlsx = "rendimiento_estudiantes.xlsx"
+df_est = pd.read_excel(archivo_xlsx, sheet_name="estudiantes")
+df_prac = pd.read_excel(archivo_xlsx, sheet_name="practicas")
+
+conn = pymysql.connect(
+    host="localhost",
+    user="alumno_md",
+    password="ClaveSegura2026!",
+    database="mineria_datos",
+    charset="utf8mb4",
+)
+
+try:
+    with conn.cursor() as cur:
+        cur.executemany(
+            """
+            INSERT INTO estudiantes
+                (id_estudiante, nombre, semestre, promedio_carrera, horas_estudio_sem, asistencia_pct, calificacion_final)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                nombre = VALUES(nombre),
+                semestre = VALUES(semestre),
+                promedio_carrera = VALUES(promedio_carrera),
+                horas_estudio_sem = VALUES(horas_estudio_sem),
+                asistencia_pct = VALUES(asistencia_pct),
+                calificacion_final = VALUES(calificacion_final)
+            """,
+            [tuple(r) for r in df_est.itertuples(index=False)],
+        )
+
+        cur.execute("TRUNCATE TABLE practicas;")
+        cur.executemany(
+            """
+            INSERT INTO practicas (id_estudiante, modulo, calificacion)
+            VALUES (%s, %s, %s)
+            """,
+            [tuple(r) for r in df_prac.itertuples(index=False)],
+        )
+
+    conn.commit()
+    print(f"Estudiantes cargados: {len(df_est)}")
+    print(f"Registros de prácticas cargados: {len(df_prac)}")
+finally:
+    conn.close()
+#+end_src
+
+* Consultas Básicas y Filtrado Condicional
+
+** Proyección, ordenamiento y columnas calculadas
+
+Consultamos los datos de los estudiantes ordenados por calificación final y calculamos la diferencia entre su calificación final en el curso y su promedio acumulado de carrera:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+SELECT
+    id_estudiante,
+    nombre,
+    semestre,
+    promedio_carrera,
+    calificacion_final,
+    ROUND(calificacion_final - promedio_carrera, 2) AS diferencia_vs_promedio
+FROM estudiantes
+ORDER BY calificacion_final DESC;
+#+end_src
+
+** Filtrado múltiple y clasificación con =CASE=
+
+Clasificamos el nivel de desempeño de cada estudiante y filtramos a quienes tienen asistencia igual o superior a $85\%$:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+SELECT
+    nombre,
+    semestre,
+    horas_estudio_sem,
+    asistencia_pct,
+    calificacion_final,
+    CASE
+        WHEN calificacion_final >= 9.0 THEN 'Sobresaliente'
+        WHEN calificacion_final >= 8.0 THEN 'Notable'
+        ELSE 'Suficiente'
+    END AS nivel_desempeno
+FROM estudiantes
+WHERE asistencia_pct >= 85.0
+ORDER BY calificacion_final DESC, horas_estudio_sem DESC;
+#+end_src
+
+* Consultas Intermedias: Agregaciones, Uniones, Subconsultas y Vistas
+
+** Agregaciones por semestre y por módulo práctico
+
+Calculamos estadísticas descriptivas por semestre y el rendimiento promedio en cada módulo práctico (=SQL=, =Python=, =R=):
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+-- Resumen por semestre
+SELECT
+    semestre,
+    COUNT(*) AS total_estudiantes,
+    ROUND(AVG(horas_estudio_sem), 2) AS prom_horas_estudio,
+    ROUND(AVG(asistencia_pct), 2) AS prom_asistencia,
+    ROUND(AVG(calificacion_final), 2) AS prom_calif_final,
+    MIN(calificacion_final) AS min_calif,
+    MAX(calificacion_final) AS max_calif
+FROM estudiantes
+GROUP BY semestre
+ORDER BY semestre;
+
+-- Resumen por módulo de práctica
+SELECT
+    modulo,
+    COUNT(*) AS entregas,
+    ROUND(AVG(calificacion), 2) AS promedio_modulo,
+    ROUND(STDDEV_SAMP(calificacion), 2) AS desviacion_estandar
+FROM practicas
+GROUP BY modulo
+ORDER BY promedio_modulo DESC;
+#+end_src
+
+** Subconsulta escalar: estudiantes por encima del promedio global
+
+Una *subconsulta* dentro de =WHERE= permite comparar cada observación contra una métrica calculada dinámicamente sobre toda la tabla:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+SELECT
+    nombre,
+    semestre,
+    horas_estudio_sem,
+    calificacion_final
+FROM estudiantes
+WHERE calificacion_final > (
+    SELECT AVG(calificacion_final) FROM estudiantes
+)
+ORDER BY calificacion_final DESC;
+#+end_src
+
+** Uniones (=JOIN=) y creación de una vista reutilizable (=CREATE VIEW=)
+
+Integramos la tabla =estudiantes= con =practicas= y guardamos una vista llamada =vista_perfil_academico= que resume el desempeño general y por módulo de cada estudiante:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+CREATE OR REPLACE VIEW vista_perfil_academico AS
+SELECT
+    e.id_estudiante,
+    e.nombre,
+    e.semestre,
+    e.horas_estudio_sem,
+    e.asistencia_pct,
+    e.calificacion_final,
+    ROUND(AVG(p.calificacion), 2) AS promedio_practicas,
+    MAX(CASE WHEN p.modulo = 'SQL' THEN p.calificacion END) AS nota_sql,
+    MAX(CASE WHEN p.modulo = 'Python' THEN p.calificacion END) AS nota_python,
+    MAX(CASE WHEN p.modulo = 'R' THEN p.calificacion END) AS nota_r
+FROM estudiantes e
+JOIN practicas p ON e.id_estudiante = p.id_estudiante
+GROUP BY
+    e.id_estudiante,
+    e.nombre,
+    e.semestre,
+    e.horas_estudio_sem,
+    e.asistencia_pct,
+    e.calificacion_final;
+
+SELECT * FROM vista_perfil_academico ORDER BY calificacion_final DESC;
+#+end_src
+
+* Análisis Exploratorio en Python 3 desde Org-babel
+
+Finalmente, extraemos los registros consolidados de =vista_perfil_academico= y calculamos la matriz de correlación lineal en *Python 3*:
+
+#+name: datos_vista_academica
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+SELECT
+    horas_estudio_sem,
+    asistencia_pct,
+    promedio_practicas,
+    calificacion_final
+FROM vista_perfil_academico
+ORDER BY id_estudiante;
+#+end_src
+
+#+begin_src python :var tabla=datos_vista_academica :results output
+import pandas as pd
+
+columnas = ["horas_estudio_sem", "asistencia_pct", "promedio_practicas", "calificacion_final"]
+df = pd.DataFrame(tabla, columns=columnas).astype(float)
+
+print("Resumen estadístico:")
+print(df.describe().round(2))
+
+print("\nMatriz de correlación de Pearson:")
+print(df.corr().round(3))
+#+end_src
+
+* Ejercicios Propuestos
+
+1. Escribe una consulta SQL utilizando la vista =vista_perfil_academico= para identificar qué estudiantes obtuvieron una calificación en =SQL= superior a su calificación en =Python=.
+2. Mediante una expresión de tabla común (=WITH=), calcula el promedio de horas de estudio por semestre y muestra únicamente a los estudiantes que estudian más horas que el promedio de su propio semestre.
+3. Agrega un bloque de *Python 3* en Org-babel que genere un diagrama de dispersión entre =horas_estudio_sem= y =calificacion_final=, guarde la figura como =dispersion_estudio.png= y la incorpore en el documento compilado a PDF.
