@@ -1,4 +1,4 @@
-% Created 2026-12-12 sáb 20:12
+% Created 2026-12-18 vie 17:59
 % Intended LaTeX compiler: pdflatex
 \documentclass[12pt]{article}
 
@@ -43,14 +43,14 @@
 \begin{titlepage}
 \newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
 \center
-\includegraphics[width=4cm]{../../..//LogoFCFM.jpg}\\[1cm] % Logo FCFM
+\includegraphics[width=4cm]{../../../LogoFCFM.jpg}\\[1cm] % Logo FCFM
 
 \quad\\[1.5cm]
 \textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
 \textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
 \makeatletter
 \HRule \\[0.4cm]
-{ \huge \bfseries Fundamentos}\\[0.4cm]
+{ \huge \bfseries Configuración Para Usuarios MariaDB}\\[0.4cm]
 \HRule \\[1.5cm]
 \begin{minipage}{0.4\textwidth}
 \begin{center} \large
@@ -69,15 +69,15 @@ José Luis Fraga Almanza
 \tableofcontents
 \newpage
 \section{Introducción}
-\label{sec:org2965f4b}
+\label{sec:org89cb02c}
 
 Este documento presenta una guía paso a paso para instalar y configurar el sistema gestor de bases de datos relacionales \textbf{MariaDB} en \textbf{Debian 13}, así como las operaciones fundamentales para crear usuarios con privilegios controlados, bases de datos y tablas relacionales orientadas a prácticas de Minería de Datos.
-\section{1. Instalación de MariaDB en Debian 13}
-\label{sec:org9610393}
+\section{Instalación de MariaDB en Debian 13}
+\label{sec:orgbe7abd3}
 
 En Debian 13, MariaDB es el motor relacional compatible con MySQL disponible de manera nativa en los repositorios oficiales.
-\subsection{1.1. Actualización e instalación de paquetes}
-\label{sec:orgd6b73a4}
+\subsection{Actualización e instalación de paquetes}
+\label{sec:org31e04ed}
 
 Abre una terminal del sistema y actualiza los índices de paquetes antes de instalar el servidor y el cliente de línea de comandos:
 
@@ -85,8 +85,8 @@ Abre una terminal del sistema y actualiza los índices de paquetes antes de inst
 sudo apt update
 sudo apt install mariadb-server mariadb-client
 \end{verbatim}
-\subsection{1.2. Verificación del servicio}
-\label{sec:orgaaf6a70}
+\subsection{Verificación del servicio}
+\label{sec:org6c7eb65}
 
 Comprueba que el demonio de MariaDB esté activo y verifica la versión instalada:
 
@@ -94,21 +94,22 @@ Comprueba que el demonio de MariaDB esté activo y verifica la versión instalad
 sudo systemctl status mariadb
 sudo mariadb --version
 \end{verbatim}
-\subsection{1.3. Configuración inicial de seguridad (Opcional)}
-\label{sec:org03ff6a3}
+\subsection{Configuración inicial de seguridad (Opcional)}
+\label{sec:org2f80953}
 
 Se recomienda ejecutar el asistente de seguridad inicial para ajustar políticas de acceso, eliminar bases de datos de prueba y deshabilitar accesos remotos innecesarios:
 
 \begin{verbatim}
 sudo mariadb-secure-installation
 \end{verbatim}
-\section{2. Conexión al servidor MariaDB}
-\label{sec:org8ec1b4b}
+\section{Conexión al servidor MariaDB}
+\label{sec:org4421717}
 
 En instalaciones de Debian, la cuenta administrativa \texttt{root} utiliza por defecto autenticación mediante \emph{unix socket} cuando se invoca con \texttt{sudo}:
 
 \begin{verbatim}
-sudo mariadb
+su
+mariadb
 \end{verbatim}
 
 Al ingresar correctamente, el cliente mostrará el indicador interactivo:
@@ -118,51 +119,61 @@ MariaDB [(none)]>
 \end{verbatim}
 
 Para salir de la consola interactiva en cualquier momento, ejecuta \texttt{EXIT;} o \texttt{QUIT;}.
-\section{3. Creación de una base de datos}
-\label{sec:org58f0dd2}
+\section{Ajuster recomendados en el archivo de configuración}
+\label{sec:org747996d}
 
-Para las prácticas del curso, crea una base de datos dedicada (por ejemplo, \texttt{mineria\_datos}) configurada con codificación \texttt{utf8mb4} para garantizar el soporte completo de acentos, caracteres especiales y símbolos:
+En Debian 13, la configuración principal del servidor está en
+
+\texttt{/etc/mysql/mariadb.conf.d/50-server.cnf}.
+
+Editar el archivo bajo la sección \texttt{[mysqld]} según lo que se necesite.
+
+{[}mysqld]
+
+\texttt{character-set-server = utf8mb4}
+
+\texttt{collation-server = utf8mb4\_unicode\_ci}
+
+
+Carga de archivos locales (opcional): Si se van a importar archivos CSV o datos desde el cliente con \texttt{LOAD DATA LOCAL INFILE}, agrega:
+
+{[}mysqld]
+
+\texttt{local\_infile = 1}
+
+Restablecer el servicio con:
+
+\texttt{systemctl restart mariadb}
+
+\texttt{systemctl enable -{}-{}now mariadb}
+
+\texttt{systemctl status mariadb}
+\section{Crear un usuario en MariaDB vinculado a Linux}
+\label{sec:orgacfbadf}
+
+Supongamos que se tiene un usuario en Debian llamado joseluis. Entrar como administrador (mariadb) y ejecutar:
 
 \begin{verbatim}
-CREATE DATABASE IF NOT EXISTS mineria_datos
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+-- Crea el usuario vinculado a su sesión de Linux (sin contraseña extra)
+CREATE USER 'joseluis'@'localhost' IDENTIFIED VIA unix_socket;
 
--- Verificar que la base de datos fue creada
-SHOW DATABASES;
-\end{verbatim}
-\section{4. Creación de usuarios y asignación de permisos}
-\label{sec:orgf5d210c}
+-- Le permite crear, modificar y borrar SOLO bases de datos que empiecen con "fraga_"
+GRANT ALL PRIVILEGES ON `joseluis\_%`.* TO 'ana'@'localhost';
 
-Por seguridad y buenas prácticas, no se debe utilizar la cuenta \texttt{root} para ejecutar scripts o bloques de código cotidianos. En su lugar, crea un usuario específico con privilegios restringidos únicamente a la base de datos del curso:
-
-\begin{verbatim}
--- Crear usuario para conexiones locales
-CREATE USER IF NOT EXISTS 'alumno_md'@'localhost'
-  IDENTIFIED BY 'ClaveSegura2026!';
-
--- Otorgar todos los privilegios únicamente sobre mineria_datos
-GRANT ALL PRIVILEGES ON mineria_datos.* TO 'alumno_md'@'localhost';
-
--- Recargar la tabla de privilegios
 FLUSH PRIVILEGES;
 \end{verbatim}
-
-Para comprobar el acceso con el nuevo usuario desde la terminal del sistema:
-
-\begin{verbatim}
-mariadb -u alumno_md -p mineria_datos
-\end{verbatim}
 \section{Cómo configurar cada alumno en MariaDB}
-\label{sec:org12cbe23}
+\label{sec:orge1e6003}
 
 Conéctate al gestor en tu servidor (sudo mariadb -u root) y ejecuta lo siguiente sustituyendo los datos del alumno:
 
 \begin{verbatim}
-  -- 1. Crear el usuario (usa 'localhost' si entran por JupyterHub/SSH en el mismo servidor, o '%' si se conectan desde sus laptops)
+-- 1. Crear el usuario (usa 'localhost' si entran por JupyterHub/SSH
+-- en el mismo servidor, o '%' si se conectan desde sus laptops)
 CREATE USER 'alumno1'@'localhost' IDENTIFIED BY 'contraseña_temporal';
 
--- 2. Dar control total ÚNICAMENTE sobre bases de datos que empiecen con su nombre y un guion bajo
+-- 2. Dar control total ÚNICAMENTE sobre bases de datos
+-- que empiecen con su nombre y un guion bajo
 GRANT ALL PRIVILEGES ON `alumno1\_%`.* TO 'alumno1'@'localhost';
 
 -- 3. Aplicar los cambios
@@ -170,11 +181,11 @@ FLUSH PRIVILEGES;
 \end{verbatim}
 
 \textbf{\textbf{Nota:}} la barra invertida \hspace*{0.5em}es obligatoria para que MariaDB interprete el guion bajo literalmente y no como un comodín de un solo carácter).
-\section{5. Creación de tablas y manipulación de datos}
-\label{sec:org0dceae6}
+\section{Creación de tablas y manipulación de datos}
+\label{sec:org4d2e9f1}
 
-\subsection{5.1. Definición de esquema (DDL)}
-\label{sec:org4d1420a}
+\subsection{Definición de esquema (DDL)}
+\label{sec:orge171d6a}
 
 Selecciona la base de datos activa con \texttt{USE} y define las tablas necesarias. A modo de ejemplo para prácticas de análisis y sistemas de recomendación, crearemos las tablas \texttt{usuarios} y \texttt{valoraciones} relacionadas mediante una llave foránea:
 
@@ -208,8 +219,8 @@ SHOW TABLES;
 DESCRIBE usuarios;
 DESCRIBE valoraciones;
 \end{verbatim}
-\subsection{5.2. Inserción y consulta de registros (DML)}
-\label{sec:orgd4cb904}
+\subsection{Inserción y consulta de registros (DML)}
+\label{sec:orgdd58997}
 
 Inserta algunos registros de prueba y realiza una consulta con \texttt{JOIN} para combinar información entre ambas tablas:
 
@@ -230,11 +241,11 @@ FROM valoraciones v
 JOIN usuarios u ON v.id_usuario = u.id_usuario
 ORDER BY u.nombre, v.calificacion DESC;
 \end{verbatim}
-\section{6. Integración con Emacs Org-babel y Python 3}
-\label{sec:org8c0268e}
+\section{Integración con Emacs Org-babel y Python 3}
+\label{sec:org67e320c}
 
-\subsection{6.1. Ejecución directa desde bloques SQL en Org-mode}
-\label{sec:orgb62b9a4}
+\subsection{Ejecución directa desde bloques SQL en Org-mode}
+\label{sec:orgc574e23}
 
 Una vez configurado \texttt{sql} en \texttt{org-babel-do-load-languages} dentro de \texttt{init.el}, puedes ejecutar consultas contra MariaDB indicando \texttt{:engine mysql} y los parámetros de conexión:
 
@@ -245,8 +256,8 @@ FROM usuarios
 GROUP BY ciudad;
 #+end_src
 \end{verbatim}
-\subsection{6.2. Lectura de tablas en Python 3 con pandas}
-\label{sec:orged3080f}
+\subsection{Lectura de tablas en Python 3 con pandas}
+\label{sec:org2317266}
 
 Para analizar los datos en Python 3 mediante \texttt{pandas}, puedes instalar un conector compatible (\texttt{pymysql} o \texttt{mariadb}) y cargar cualquier consulta SQL directamente en un \texttt{DataFrame}:
 
@@ -273,8 +284,8 @@ conexion.close()
 
 print(df)
 \end{verbatim}
-\section{7. Exportación de este documento desde Emacs}
-\label{sec:orgab7f0f1}
+\section{Exportación de este documento desde Emacs}
+\label{sec:org10f203c}
 
 Para generar versiones distribuibles de este tutorial desde Emacs:
 
@@ -282,25 +293,6 @@ Para generar versiones distribuibles de este tutorial desde Emacs:
 \item \textbf{Exportar a archivo \LaTeX{} (\texttt{.tex}):} presiona \texttt{C-c C-e l l}.
 \item \textbf{Compilar directamente a PDF (\texttt{.pdf}):} presiona \texttt{C-c C-e l p}.
 \end{itemize}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

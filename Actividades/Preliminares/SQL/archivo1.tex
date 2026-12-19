@@ -1,0 +1,293 @@
+% Created 2026-12-18 vie 17:31
+% Intended LaTeX compiler: pdflatex
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{chemformula}
+\usepackage{cite}
+\usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+\usepackage{graphicx}
+\usepackage{apacite}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\setlength{\parskip}{0.5em}
+\newtheorem{problema}{Problema}
+\parindent 0cm
+\date{}
+\title{}
+\hypersetup{
+ pdfauthor={},
+ pdftitle={},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={Spanish}}
+\begin{document}
+
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{Figuras/LogoFCFM.jpg}\\[1cm] % Logo FCFM
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Actividad 1: MariaDB}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.4\textwidth}
+\begin{center} \large
+\emph{Profesor:}\\ % Modificar si es necesario
+José Luis Fraga Almanza
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+%{\large Examen: }\\[0.5cm] % Modificar si es necesario
+{\large \emph{}}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+\section{Introducción}
+\label{sec:orga9f5c98}
+
+La base de datos Iris es un pequeño conjunto de datos clásico de Fisher, 1936. Uno de los primeros conjuntos de datos conocidos utilizados para evaluar métodos de clasificación.
+
+\textbf{¿Qué representan las instancias en este conjunto de datos?} Cada instancia es una planta.
+
+Este es uno de los primeros conjuntos de datos utilizados en la literatura sobre métodos de clasificación y ampliamente utilizado en estadística y aprendizaje automático. El conjunto de datos contiene 3 clases de 50 instancias cada una, donde cada clase se refiere a un tipo de planta de iris. Una clase es linealmente separable de las otras 2; estas últimas no son linealmente separables entre sí. Atributo predicho: clase de planta de iris. Este es un dominio extremadamente simple. Estos datos difieren de los datos presentados en el artículo de Fisher (identificado por Steve Chadwick, spchadwick@espeedaz.net). La muestra 35 debería ser: 4.9,3.1,1.5,0.2,"Iris-setosa" donde el error está en la cuarta característica. La muestra 38: 4.9,3.6,1.4,0.1,"Iris-setosa" donde los errores están en la segunda y tercera características.  
+\subsection{Atributos}
+\label{sec:org5ba820c}
+
+
+\begin{center}
+\begin{tabular}{rlll}
+num & Nombre & Atributo & Nombre Variable\\
+\hline
+1 & sepal & length in cm & \texttt{sepal\_lenght}\\
+2 & sepal & width in cm & \texttt{sepal\_width}\\
+3 & petal & length in cm & \texttt{petal\_lenght}\\
+4 & petal & width in cm & \texttt{petal\_width}\\
+5 & class: &  & \\
+ &  & -- Iris Setosa & \texttt{iris\_setosa}\\
+ &  & -- Iris Versicolour & \texttt{iris\_versicolour}\\
+ &  & -- Iris Virginica & \texttt{iris\_virginica}\\
+\end{tabular}
+\end{center}
+\section{MariaDB}
+\label{sec:org74c1fd6}
+
+\subsection{Acceso al manejador de bases de datos}
+\label{sec:org45b4246}
+
+El acceso al manejador de bases de datos llamado MariaDB tiene la siguiente sintaxis:
+
+\emph{mariadb -u \texttt{nombre\_usuario} -p}
+
+donde \textbf{-u} es el parámentro que indica el usuario a utilizar, \textbf{-p} indica que ese usuario debe introducir una clave de acceso. Para un usuario regitrado en MariaDB su acceso sería como el siguiente ejemplo:
+
+\emph{mariadb -u anacleto -p}
+
+
+\textbf{Nota:} Es necesario que el usuario esté registrado en MariaDB y tenga las configuraciones adecuadas para que pueda crear, modificar y eliminar bases de datos.
+\subsection{Creación de la base de datos Iris}
+\label{sec:orgda8875e}
+
+Para crear la base de datos Iris en MariaDB es necesario utilizar el comando: \textbf{CREATE DATABASE}. Este comando le indica a MariaDB que tiene que hacer la estructura adecuada para crear la base de datos. El comando se utiliza como siguie:
+
+\begin{verbatim}
+MariaDB [(none)]> CREATE DATABASE IF NOT EXISTS prueba
+    -> CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+\end{verbatim}
+
+
+Con esta instrucción la base de datos creada es llamada iris. Adicionalmente de indica una intrucción para verificar que la base de datos no existe, dado que si existe no procede a crearla y esto evita eliminar o sobreescribir una base de datos existente.
+
+Para comprobar que la base de datos esté registrada se utiliza: \textbf{SHOW DATABASES;}
+\section{Población de la base de datos Iris}
+\label{sec:orgd2d207c}
+
+Los datos se tienen que guardar en una base de datos, por ejemplo, en la base de datoa que se acaba de crear. Para hacer esto es necesario tener definidas las tablas correspondientes a la base de datos, en este caso solo se cuenta con una sola tabla para la base de datos Iris.
+\subsection{Creación y exploración inicial de la tabla \texttt{plantas}}
+\label{sec:org29c4bd2}
+
+A continuación se construye la tabla \texttt{plantas} con sus cuatro variables numéricas continuas (en centímetros) y la variable categórica \texttt{class}, cargaremos 150 registros representativos (50 de cada especie) y se ejecuta nuestras primeras consultas.
+\subsection{Crear la tabla \texttt{plantas}}
+\label{sec:orgf457c84}
+
+Ejecuta el siguiente bloque con \texttt{C-c C-c} para definir la estructura relacional:
+
+\begin{verbatim}
+CREATE TABLE IF NOT EXISTS plantas (
+    id_muestra INT AUTO_INCREMENT PRIMARY KEY,
+    sepal_length DECIMAL(3,1) NOT NULL,
+    sepal_width  DECIMAL(3,1) NOT NULL,
+    petal_length DECIMAL(3,1) NOT NULL,
+    petal_width  DECIMAL(3,1) NOT NULL,
+    clases      VARCHAR(30)  NOT NULL
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+\end{verbatim}
+\subsection{Verificar la estructura de la tabla}
+\label{sec:org5237030}
+
+\begin{verbatim}
+DESCRIBE iris;
+\end{verbatim}
+\subsection{Insertar datos de muestra (15 observaciones)}
+\label{sec:org8fb9729}
+
+\begin{verbatim}
+LOAD DATA INFILE './iris.data'
+INTO TABLE plantas
+FIELDS TERMINATED BY ','
+LINES TERMINATED BY '\n'
+(sepal_length, sepal_width, petal_length, petal_width, clases);
+\end{verbatim}
+\section{Primeras consultas de exploración}
+\label{sec:orgfdd1069}
+
+(\texttt{SELECT}, \texttt{WHERE}, \texttt{GROUP BY})
+
+\begin{verbatim}
+-- Ver las primeras 5 filas
+SELECT * FROM plantas LIMIT 5;
+\end{verbatim}
+
+\begin{verbatim}
+-- Filtrar por especie y ordenar por largo del pétalo
+SELECT id, petal_length, petal_width, species
+FROM iris
+WHERE species = 'setosa'
+ORDER BY petal_length ASC;
+\end{verbatim}
+
+\begin{verbatim}
+-- Contar registros y calcular el promedio del largo del pétalo por especie
+SELECT species,
+       COUNT(*) AS total,
+       ROUND(AVG(petal_length), 2) AS promedio_petalo
+FROM iris
+GROUP BY species;
+\end{verbatim}
+\section{10 Ejercicios de práctica}
+\label{sec:orge01ac7f}
+
+Resuelve cada ejercicio escribiendo tu consulta dentro de un bloque \texttt{\#+begin\_src sql} y ejecutándolo con \texttt{C-c C-c}.
+\subsection{Ejercicio 1: Selección de columnas específicas}
+\label{sec:org3b07eda}
+Muestra únicamente las columnas \texttt{sepal\_length}, \texttt{sepal\_width} y \texttt{species} de todos los registros de la tabla \texttt{iris}.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 2: Valores únicos (\texttt{DISTINCT})}
+\label{sec:org6bdb223}
+Obtén la lista de especies distintas registradas en la tabla \texttt{iris}, sin repeticiones.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 3: Filtrado simple con \texttt{WHERE}}
+\label{sec:org654da74}
+Lista todos los registros cuyo largo del pétalo (\texttt{petal\_length}) sea mayor o igual a \(5.0\) cm.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 4: Condiciones compuestas (\texttt{AND}, \texttt{OR}, \texttt{BETWEEN})}
+\label{sec:org0005e48}
+Encuentra todas las flores de la especie \texttt{'versicolor'} cuyo ancho del sépalo (\texttt{sepal\_width}) esté entre \(2.5\) y \(3.2\) cm (inclusive).
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 5: Ordenamiento y límite (\texttt{ORDER BY}, \texttt{LIMIT})}
+\label{sec:orgc219a28}
+Muestra las \(5\) flores con el sépalo más largo (\texttt{sepal\_length}), ordenadas de mayor a menor.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 6: Columnas calculadas y alias (\texttt{AS})}
+\label{sec:org82f0826}
+Calcula el área aproximada del pétalo como \texttt{petal\_length * petal\_width} (con el alias \texttt{area\_petalo}) junto con la especie y el \texttt{id}, ordenando el resultado de mayor a menor área.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 7: Funciones de agregación globales}
+\label{sec:org6f82619}
+Obtén el valor mínimo, máximo y promedio de \texttt{sepal\_length} considerando toda la tabla \texttt{iris}.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 8: Agrupación por especie (\texttt{GROUP BY})}
+\label{sec:orgdd29b07}
+Para cada especie, calcula el promedio de las cuatro variables numéricas (\texttt{sepal\_length}, \texttt{sepal\_width}, \texttt{petal\_length} y \texttt{petal\_width}), redondeando a dos decimales con \texttt{ROUND(..., 2)}.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 9: Filtrado de grupos (\texttt{HAVING})}
+\label{sec:org2a7cd40}
+Muestra las especies cuyo promedio de ancho del pétalo (\texttt{petal\_width}) sea estrictamente mayor a \(1.0\) cm, junto con ese promedio.
+
+\begin{verbatim}
+-- Escribe tu consulta aquí
+
+\end{verbatim}
+\subsection{Ejercicio 10: Modificación y eliminación (\texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE})}
+\label{sec:orgda0414d}
+\begin{enumerate}
+\item Inserta una nueva observación: \texttt{(5.2, 3.4, 1.4, 0.2, 'setosa')}.
+\item Actualiza su \texttt{petal\_width} a \(0.3\) identificándola por su \texttt{id} (o por sus medidas exactas).
+\item Verifica el cambio con un \texttt{SELECT} y, finalmente, elimina ese registro de prueba con \texttt{DELETE} para dejar la tabla con los \(15\) registros originales.
+\end{enumerate}
+
+\begin{verbatim}
+-- Escribe tus sentencias aquí
+
+\end{verbatim}
+
+
+
+
+
+
+
+
+%\newpage
+% ---------- Fin Unidad 1 ----------------------------------
+%\bibliographystyle{apacite}
+%\bibliography{Bibliografia/bibliografiaicc.bib}
+\end{document}

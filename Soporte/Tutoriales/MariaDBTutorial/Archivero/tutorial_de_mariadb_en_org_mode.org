@@ -1,4 +1,4 @@
-#+TITLE: Tutorial Práctico de MariaDB: Instalación, Usuarios, Bases de Datos y Tablas
+#+TITLE: Tutorial MariaDB
 #+SUBTITLE: Curso de Minería de Datos — Entorno Debian 13 y Emacs Org-mode
 #+AUTHOR: José Luis Fraga Almanza
 #+LANGUAGE: es

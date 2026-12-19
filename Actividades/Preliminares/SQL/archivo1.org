@@ -1,0 +1,273 @@
+#+LANGUAGE: es
+#+OPTIONS: toc:nil num:t title:nil author:nil date:nil
+#+PROPERTY: header-args:sql :engine mysql :cmdline -u joseluis -pfcfmuadec -D fraga_iris -B
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [12pt]
+
+#+LATEX_HEADER: \usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{mathptmx}
+#+LATEX_HEADER: \usepackage{amsmath}
+#+LATEX_HEADER: \usepackage{amsfonts}
+#+LATEX_HEADER: \usepackage{chemformula}
+#+LATEX_HEADER: \usepackage{cite}
+#+LATEX_HEADER: \usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{apacite}
+#+LATEX_HEADER: \usepackage{float}
+#+LATEX_HEADER: \usepackage{tikz}
+#+LATEX_HEADER: \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+#+LATEX_HEADER: \setlength{\parskip}{0.5em}
+#+LATEX_HEADER: \newtheorem{problema}{Problema}
+#+LATEX_HEADER: \parindent 0cm
+
+#+begin_export latex
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{Figuras/LogoFCFM.jpg}\\[1cm] % Logo FCFM
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Actividad 1: MariaDB}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.4\textwidth}
+\begin{center} \large
+\emph{Profesor:}\\ % Modificar si es necesario
+José Luis Fraga Almanza
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+%{\large Examen: }\\[0.5cm] % Modificar si es necesario
+{\large \emph{}}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+#+end_export
+
+
+* Introducción
+
+La base de datos Iris es un pequeño conjunto de datos clásico de Fisher, 1936. Uno de los primeros conjuntos de datos conocidos utilizados para evaluar métodos de clasificación.
+
+*¿Qué representan las instancias en este conjunto de datos?* Cada instancia es una planta.
+
+Este es uno de los primeros conjuntos de datos utilizados en la literatura sobre métodos de clasificación y ampliamente utilizado en estadística y aprendizaje automático. El conjunto de datos contiene 3 clases de 50 instancias cada una, donde cada clase se refiere a un tipo de planta de iris. Una clase es linealmente separable de las otras 2; estas últimas no son linealmente separables entre sí. Atributo predicho: clase de planta de iris. Este es un dominio extremadamente simple. Estos datos difieren de los datos presentados en el artículo de Fisher (identificado por Steve Chadwick, spchadwick@espeedaz.net). La muestra 35 debería ser: 4.9,3.1,1.5,0.2,"Iris-setosa" donde el error está en la cuarta característica. La muestra 38: 4.9,3.6,1.4,0.1,"Iris-setosa" donde los errores están en la segunda y tercera características.  
+
+** Atributos
+
+
+| num | Nombre | Atributo             | Nombre Variable  |
+|-----+--------+----------------------+------------------|
+|   1 | sepal  | length in cm         | ~sepal_lenght~   |
+|   2 | sepal  | width in cm          | =sepal_width=    |
+|   3 | petal  | length in cm         | ~petal_lenght~   |
+|   4 | petal  | width in cm          | ~petal_width~    |
+|   5 | class: |                      |                  |
+|     |        | -- Iris Setosa       | =iris_setosa=    |
+|     |        | -- Iris Versicolour  | =iris_versicolour= |
+|     |        | -- Iris Virginica    | =iris_virginica= |
+
+*  MariaDB
+
+** Acceso al manejador de bases de datos
+
+El acceso al manejador de bases de datos llamado MariaDB tiene la siguiente sintaxis:
+
+/mariadb -u =nombre_usuario= -p/
+
+donde *-u* es el parámentro que indica el usuario a utilizar, *-p* indica que ese usuario debe introducir una clave de acceso. Para un usuario regitrado en MariaDB su acceso sería como el siguiente ejemplo:
+
+/mariadb -u anacleto -p/
+
+
+*Nota:* Es necesario que el usuario esté registrado en MariaDB y tenga las configuraciones adecuadas para que pueda crear, modificar y eliminar bases de datos.
+
+** Creación de la base de datos Iris
+
+Para crear la base de datos Iris en MariaDB es necesario utilizar el comando: *CREATE DATABASE*. Este comando le indica a MariaDB que tiene que hacer la estructura adecuada para crear la base de datos. El comando se utiliza como siguie:
+
+#+begin_src bash
+MariaDB [(none)]> CREATE DATABASE IF NOT EXISTS prueba
+    -> CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+#+end_src
+
+
+Con esta instrucción la base de datos creada es llamada iris. Adicionalmente de indica una intrucción para verificar que la base de datos no existe, dado que si existe no procede a crearla y esto evita eliminar o sobreescribir una base de datos existente.
+
+Para comprobar que la base de datos esté registrada se utiliza: *SHOW DATABASES;*
+
+* Población de la base de datos Iris
+
+Los datos se tienen que guardar en una base de datos, por ejemplo, en la base de datoa que se acaba de crear. Para hacer esto es necesario tener definidas las tablas correspondientes a la base de datos, en este caso solo se cuenta con una sola tabla para la base de datos Iris.
+
+
+** Creación y exploración inicial de la tabla =plantas=
+
+A continuación se construye la tabla =plantas= con sus cuatro variables numéricas continuas (en centímetros) y la variable categórica =class=, cargaremos 150 registros representativos (50 de cada especie) y se ejecuta nuestras primeras consultas.
+
+** Crear la tabla =plantas=
+
+Ejecuta el siguiente bloque con =C-c C-c= para definir la estructura relacional:
+
+#+begin_src sql
+CREATE TABLE IF NOT EXISTS plantas (
+    id_muestra INT AUTO_INCREMENT PRIMARY KEY,
+    sepal_length DECIMAL(3,1) NOT NULL,
+    sepal_width  DECIMAL(3,1) NOT NULL,
+    petal_length DECIMAL(3,1) NOT NULL,
+    petal_width  DECIMAL(3,1) NOT NULL,
+    clases      VARCHAR(30)  NOT NULL
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+#+end_src
+
+** Verificar la estructura de la tabla
+
+#+begin_src sql
+DESCRIBE iris;
+#+end_src
+
+** Insertar datos de muestra (15 observaciones)
+
+#+begin_src bash
+LOAD DATA INFILE './iris.data'
+INTO TABLE plantas
+FIELDS TERMINATED BY ','
+LINES TERMINATED BY '\n'
+(sepal_length, sepal_width, petal_length, petal_width, clases);
+#+end_src
+
+
+* Primeras consultas de exploración
+
+(=SELECT=, =WHERE=, =GROUP BY=)
+
+#+begin_src sql
+-- Ver las primeras 5 filas
+SELECT * FROM plantas LIMIT 5;
+#+end_src
+
+#+begin_src sql
+-- Filtrar por especie y ordenar por largo del pétalo
+SELECT id, petal_length, petal_width, species
+FROM iris
+WHERE species = 'setosa'
+ORDER BY petal_length ASC;
+#+end_src
+
+#+begin_src sql
+-- Contar registros y calcular el promedio del largo del pétalo por especie
+SELECT species,
+       COUNT(*) AS total,
+       ROUND(AVG(petal_length), 2) AS promedio_petalo
+FROM iris
+GROUP BY species;
+#+end_src
+
+* 10 Ejercicios de práctica
+
+Resuelve cada ejercicio escribiendo tu consulta dentro de un bloque =#+begin_src sql= y ejecutándolo con =C-c C-c=.
+
+** Ejercicio 1: Selección de columnas específicas
+Muestra únicamente las columnas =sepal_length=, =sepal_width= y =species= de todos los registros de la tabla =iris=.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 2: Valores únicos (=DISTINCT=)
+Obtén la lista de especies distintas registradas en la tabla =iris=, sin repeticiones.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 3: Filtrado simple con =WHERE=
+Lista todos los registros cuyo largo del pétalo (=petal_length=) sea mayor o igual a $5.0$ cm.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 4: Condiciones compuestas (=AND=, =OR=, =BETWEEN=)
+Encuentra todas las flores de la especie ='versicolor'= cuyo ancho del sépalo (=sepal_width=) esté entre $2.5$ y $3.2$ cm (inclusive).
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 5: Ordenamiento y límite (=ORDER BY=, =LIMIT=)
+Muestra las $5$ flores con el sépalo más largo (=sepal_length=), ordenadas de mayor a menor.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 6: Columnas calculadas y alias (=AS=)
+Calcula el área aproximada del pétalo como =petal_length * petal_width= (con el alias =area_petalo=) junto con la especie y el =id=, ordenando el resultado de mayor a menor área.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 7: Funciones de agregación globales
+Obtén el valor mínimo, máximo y promedio de =sepal_length= considerando toda la tabla =iris=.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 8: Agrupación por especie (=GROUP BY=)
+Para cada especie, calcula el promedio de las cuatro variables numéricas (=sepal_length=, =sepal_width=, =petal_length= y =petal_width=), redondeando a dos decimales con =ROUND(..., 2)=.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 9: Filtrado de grupos (=HAVING=)
+Muestra las especies cuyo promedio de ancho del pétalo (=petal_width=) sea estrictamente mayor a $1.0$ cm, junto con ese promedio.
+
+#+begin_src sql
+-- Escribe tu consulta aquí
+
+#+end_src
+
+** Ejercicio 10: Modificación y eliminación (=INSERT=, =UPDATE=, =DELETE=)
+1. Inserta una nueva observación: =(5.2, 3.4, 1.4, 0.2, 'setosa')=.
+2. Actualiza su =petal_width= a $0.3$ identificándola por su =id= (o por sus medidas exactas).
+3. Verifica el cambio con un =SELECT= y, finalmente, elimina ese registro de prueba con =DELETE= para dejar la tabla con los $15$ registros originales.
+
+#+begin_src sql
+-- Escribe tus sentencias aquí
+
+#+end_src
+
+
+
+
+
+
+
+
+#+begin_export latex
+%\newpage
+% ---------- Fin Unidad 1 ----------------------------------
+%\bibliographystyle{apacite}
+%\bibliography{Bibliografia/bibliografiaicc.bib}
+#+end_export

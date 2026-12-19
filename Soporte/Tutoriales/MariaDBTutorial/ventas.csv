@@ -1,0 +1,8 @@
+id_venta,id_cliente,producto,categoria,cantidad,precio_unitario,fecha_venta
+101,1,Sensor Térmico,Hardware,3,450.00,2026-01-15
+102,2,Licencia Análisis,Software,1,2800.00,2026-01-18
+103,1,Módulo WiFi,Hardware,5,180.00,2026-02-02
+104,3,Libro Estadística,Bibliografía,2,620.00,2026-02-10
+105,4,Servidor Local,Hardware,1,9500.00,2026-02-14
+106,5,Licencia Análisis,Software,2,2800.00,2026-03-01
+107,2,Sensor Térmico,Hardware,4,450.00,2026-03-05

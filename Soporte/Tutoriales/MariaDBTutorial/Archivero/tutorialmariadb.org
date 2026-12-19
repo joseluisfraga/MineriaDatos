@@ -1,0 +1,16 @@
+#+TITLE: Tutorial de MariaDB: Conexión, Gestión de Bases de Datos, Importación CSV y Consultas
+#+SUBTITLE: Curso de Minería de Datos — Práctica Reproducible en Emacs Org-mode
+#+AUTHOR: Material de Curso
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t ^:nil
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [11pt,letterpaper]
+#+LATEX_HEADER: \usepackage[utf8]{inputenc}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{geometry}
+#+LATEX_HEADER: \geometry{margin=2.5cm}
+#+LATEX_HEADER: \usepackage{xcolor}
+#+LATEX_HEADER: \usepackage{listings}
+#+LATEX_HEADER: \lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single, backgroundcolor=\color{gray!10}}
+

@@ -24,7 +24,7 @@
 \begin{titlepage}
 \newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
 \center
-\includegraphics[width=4cm]{../../LogoFCFM.jpg}\\[1cm] % Logo FCFM
+\includegraphics[width=4cm]{../../../LogoFCFM.jpg}\\[1cm] % Logo FCFM
 
 \quad\\[1.5cm]
 \textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
@@ -103,6 +103,50 @@ MariaDB [(none)]>
 #+end_example
 
 Para salir de la consola interactiva en cualquier momento, ejecuta =EXIT;= o =QUIT;=.
+
+
+* Ajuster recomendados en el archivo de configuración
+
+En Debian 13, la configuración principal del servidor está en
+
+~/etc/mysql/mariadb.conf.d/50-server.cnf~.
+
+Editar el archivo bajo la sección ~[mysqld]~ según lo que se necesite.
+
+[mysqld]
+
+~character-set-server = utf8mb4~
+
+~collation-server = utf8mb4_unicode_ci~
+
+
+Carga de archivos locales (opcional): Si se van a importar archivos CSV o datos desde el cliente con =LOAD DATA LOCAL INFILE=, agrega:
+
+[mysqld]
+
+~local_infile = 1~
+
+Restablecer el servicio con:
+
+~systemctl restart mariadb~
+
+~systemctl enable --now mariadb~
+
+~systemctl status mariadb~
+
+* Crear un usuario en MariaDB vinculado a Linux
+
+Supongamos que se tiene un usuario en Debian llamado joseluis. Entrar como administrador (mariadb) y ejecutar:
+
+#+begin_src 
+-- Crea el usuario vinculado a su sesión de Linux (sin contraseña extra)
+CREATE USER 'joseluis'@'localhost' IDENTIFIED VIA unix_socket;
+
+-- Le permite crear, modificar y borrar SOLO bases de datos que empiecen con "fraga_"
+GRANT ALL PRIVILEGES ON `joseluis\_%`.* TO 'ana'@'localhost';
+
+FLUSH PRIVILEGES;
+#+end_src
 
 
 * Cómo configurar cada alumno en MariaDB

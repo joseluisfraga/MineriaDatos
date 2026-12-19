@@ -1,0 +1,382 @@
+% Created 2026-12-16 mié 17:31
+% Intended LaTeX compiler: pdflatex
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{chemformula}
+\usepackage{cite}
+\usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+\usepackage{graphicx}
+\usepackage{apacite}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\setlength{\parskip}{0.5em}
+\newtheorem{problema}{Problema}
+\date{}
+\title{}
+\hypersetup{
+ pdfauthor={},
+ pdftitle={},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={Spanish}}
+\begin{document}
+
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{../../../LogoFCFM.jpg}\\[1cm] % Logo FCFM
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Tutorial MariaDB}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.4\textwidth}
+\begin{center} \large
+\emph{Profesor:}\\ % Modificar si es necesario
+José Luis Fraga Almanza
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+%{\large Examen: }\\[0.5cm] % Modificar si es necesario
+{\large \emph{}}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+\section{Introducción}
+\label{sec:org91f16e8}
+
+Este tutorial presenta las operaciones esenciales para trabajar con \textbf{MariaDB} en un flujo de Minería de Datos: establecer conexión desde terminal y desde \textbf{Org-babel}, crear y eliminar bases de datos, cargar conjuntos de datos desde archivos \textbf{CSV} y ejecutar consultas relacionales fundamentales (\texttt{SELECT}, filtros, agregaciones y uniones \texttt{JOIN}).
+\section{Cómo conectarse a MariaDB}
+\label{sec:org03f5c2b}
+
+\subsection{Conexión desde la terminal del sistema}
+\label{sec:org77d5017}
+
+La conexión a MariaDB puede ser de distintas formas según el contexto en el que el analista esté desarrolando soluciones a los problemas planteados. En Debian 13 existen dos formas habituales de iniciar sesión en el cliente interactivo de MariaDB:
+
+\begin{enumerate}
+\item \textbf{Como administrador (\texttt{root}) mediante socket local:} útil para tareas administrativas como crear usuarios o bases de datos.
+
+\begin{verbatim}
+sudo mariadb
+\end{verbatim}
+
+\item \textbf{Con un usuario estándar y contraseña:} la forma recomendada para trabajar en proyectos y prácticas diarias.
+
+\begin{verbatim}
+mariadb -u alumno_md -p
+\end{verbatim}
+
+También se puede indicar directamente la base de datos de destino y el servidor (\texttt{localhost}):
+
+\begin{verbatim}
+mariadb -h localhost -u alumno_md -p mineria_datos
+\end{verbatim}
+\end{enumerate}
+
+Una vez dentro del cliente interactivo (\texttt{MariaDB [(none)]>}), se puede verificar la sesión activa y salir cuando termines:
+
+\begin{verbatim}
+SELECT USER(), DATABASE(), VERSION();
+EXIT;
+\end{verbatim}
+\subsection{1.2. Conexión desde Emacs Org-babel}
+\label{sec:orgf5c4558}
+
+En documentos \texttt{.org}, Org-babel utiliza \texttt{:engine mysql} junto con los argumentos de línea de comandos (\texttt{:cmdline}) para enviar consultas directamente a MariaDB. La bandera \texttt{-B} (\textbf{batch}) formatea la salida en columnas limpias para que Org-mode la convierta en una tabla:
+
+\begin{verbatim}
+SELECT NOW() AS fecha_servidor, DATABASE() AS base_activa;
+\end{verbatim}
+\section{2. Crear y eliminar una base de datos}
+\label{sec:org2c9248d}
+
+\subsection{2.1. Crear una base de datos}
+\label{sec:orgceace32}
+
+Para evitar errores si la base de datos ya existe y asegurar el soporte completo de acentos y caracteres UTF-8, utiliza \texttt{CREATE DATABASE IF NOT EXISTS} con \texttt{utf8mb4}:
+
+\begin{verbatim}
+CREATE DATABASE IF NOT EXISTS practica_ventas
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+\end{verbatim}
+\subsection{2.2. Listar y seleccionar bases de datos}
+\label{sec:org85d9cb2}
+
+Para consultar las bases disponibles en el servidor y activar la que deseas utilizar:
+
+\begin{verbatim}
+SHOW DATABASES;
+USE practica_ventas;
+SELECT DATABASE();
+\end{verbatim}
+\subsection{2.3. Eliminar una base de datos}
+\label{sec:org3cf0880}
+
+La instrucción \texttt{DROP DATABASE} elimina de forma permanente la base de datos junto con todas sus tablas y registros. Úsala con precaución:
+
+\begin{verbatim}
+DROP DATABASE IF EXISTS practica_ventas;
+\end{verbatim}
+\section{3. Importar datos desde archivos CSV en MariaDB}
+\label{sec:orgddac054}
+
+En proyectos de Minería de Datos es muy frecuente recibir conjuntos de datos en formato \texttt{.csv} e importarlos a tablas relacionales para consultarlos con SQL.
+\subsection{3.1. Preparar un archivo CSV de ejemplo}
+\label{sec:org7a32a3b}
+
+Supongamos un archivo \texttt{/tmp/clientes.csv} con encabezado en la primera fila y campos separados por comas:
+
+\begin{verbatim}
+id_cliente,nombre,ciudad,edad,ingreso_mensual
+1,Ana Torres,Saltillo,24,14500.50
+2,Luis Perez,Monterrey,31,22000.00
+3,Sofia Gomez,Saltillo,22,12800.75
+4,Carlos Ruiz,Torreon,28,18900.00
+5,Elena Diaz,Monterrey,35,26400.25
+\end{verbatim}
+\subsection{3.2. Crear la tabla destino}
+\label{sec:org92f450e}
+
+Antes de importar el archivo, crea una tabla cuya estructura y tipos de datos coincidan con las columnas del CSV:
+
+\begin{verbatim}
+USE mineria_datos;
+
+CREATE TABLE IF NOT EXISTS clientes (
+    id_cliente INT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(80) NOT NULL,
+    edad INT,
+    ingreso_mensual DECIMAL(10,2)
+);
+\end{verbatim}
+\subsection{3.3. Importar con \texttt{LOAD DATA LOCAL INFILE}}
+\label{sec:org20c0f1a}
+
+La sentencia \texttt{LOAD DATA LOCAL INFILE} lee un archivo CSV ubicado en el equipo cliente y carga sus filas masivamente en la tabla:
+
+\begin{verbatim}
+LOAD DATA LOCAL INFILE '/tmp/clientes.csv'
+INTO TABLE clientes
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS
+(id_cliente, nombre, ciudad, edad, ingreso_mensual);
+\end{verbatim}
+\subsubsection{Parámetros principales de \texttt{LOAD DATA}}
+\label{sec:org0ebb2d3}
+\begin{itemize}
+\item \texttt{LOCAL}: indica que el archivo CSV reside en el sistema de archivos del cliente que ejecuta la consulta (y no en el directorio privado de datos del servidor \texttt{secure\_file\_priv}).
+\item \texttt{FIELDS TERMINATED BY ','}: define el delimitador de columnas (usa \texttt{'\textbackslash{}t'} para archivos TSV o \texttt{';'} si el CSV usa punto y coma).
+\item \texttt{OPTIONALLY ENCLOSED BY '"'}: permite leer correctamente textos entrecomillados que contengan comas internas.
+\item \texttt{LINES TERMINATED BY '\textbackslash{}n'}: indica el salto de línea (en archivos generados en Windows puede ser \texttt{'\textbackslash{}r\textbackslash{}n'}).
+\item \texttt{IGNORE 1 ROWS}: omite la primera fila cuando el archivo incluye nombres de columna.
+\end{itemize}
+\subsubsection{Nota sobre permisos de \texttt{LOCAL INFILE}}
+\label{sec:org6a9225e}
+Si al ejecutar \texttt{LOAD DATA LOCAL INFILE} aparece el error \texttt{Loading local data is disabled}, inicia el cliente agregando la opción \texttt{-{}-{}local-infile=1}:
+
+\begin{verbatim}
+mariadb --local-infile=1 -u alumno_md -p mineria_datos
+\end{verbatim}
+\subsection{3.4. Alternativa desde terminal con \texttt{mariadb-import}}
+\label{sec:orgb3217b8}
+
+MariaDB incluye la utilidad \texttt{mariadb-import} (equivalente a \texttt{mysqlimport}), donde el nombre del archivo sin extensión debe coincidir con el nombre de la tabla (\texttt{clientes.csv} \(\rightarrow\) tabla \texttt{clientes}):
+
+\begin{verbatim}
+mariadb-import --local \
+  --fields-terminated-by=',' \
+  --fields-optionally-enclosed-by='"' \
+  --lines-terminated-by='\n' \
+  --ignore-lines=1 \
+  -u alumno_md -p mineria_datos /tmp/clientes.csv
+\end{verbatim}
+\section{4. Comandos básicos de consultas, filtros, agregaciones y uniones}
+\label{sec:org17066d2}
+
+Para ilustrar las consultas relacionales, creemos una segunda tabla (\texttt{compras}) vinculada a \texttt{clientes} mediante \texttt{id\_cliente}:
+
+\begin{verbatim}
+CREATE TABLE IF NOT EXISTS compras (
+    id_compra INT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente INT NOT NULL,
+    producto VARCHAR(100) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha_compra DATE NOT NULL,
+    CONSTRAINT fk_compra_cliente FOREIGN KEY (id_cliente)
+        REFERENCES clientes(id_cliente)
+        ON DELETE CASCADE
+);
+
+INSERT INTO compras (id_cliente, producto, categoria, monto, fecha_compra) VALUES
+    (1, 'Laptop', 'Computo', 18500.00, '2026-02-10'),
+    (1, 'Mouse Inalambrico', 'Accesorios', 450.00, '2026-02-12'),
+    (2, 'Monitor 27', 'Computo', 6200.00, '2026-02-15'),
+    (3, 'Teclado Mecanico', 'Accesorios', 1350.00, '2026-02-18'),
+    (3, 'Audifonos', 'Audio', 980.00, '2026-02-20'),
+    (5, 'Silla Ergonomica', 'Oficina', 5400.00, '2026-02-25');
+\end{verbatim}
+\subsection{4.1. Selección básica (\texttt{SELECT}), ordenamiento (\texttt{ORDER BY}) y límite (\texttt{LIMIT})}
+\label{sec:org3045171}
+
+\begin{verbatim}
+-- Seleccionar todas las columnas y filas
+SELECT * FROM clientes;
+
+-- Seleccionar columnas específicas y ordenar de mayor a menor ingreso
+SELECT nombre, ciudad, ingreso_mensual
+FROM clientes
+ORDER BY ingreso_mensual DESC
+LIMIT 3;
+\end{verbatim}
+\subsection{4.2. Filtrado de registros (\texttt{WHERE})}
+\label{sec:orgfe68454}
+
+Se pueden combinar operadores relacionales (\texttt{, <>, <, <}, >, >=) y lógicos (\texttt{AND}, \texttt{OR}, \texttt{NOT}, \texttt{IN}, \texttt{BETWEEN}, \texttt{LIKE}):
+
+\begin{verbatim}
+-- Clientes de Saltillo con ingreso superior a 13,000
+SELECT id_cliente, nombre, edad, ingreso_mensual
+FROM clientes
+WHERE ciudad = 'Saltillo'
+  AND ingreso_mensual > 13000;
+
+-- Compras realizadas en un rango de montos y categorías
+SELECT id_compra, producto, categoria, monto
+FROM compras
+WHERE categoria IN ('Computo', 'Accesorios')
+  AND monto BETWEEN 400 AND 7000;
+
+-- Búsqueda por patrón de texto con LIKE
+SELECT nombre, ciudad
+FROM clientes
+WHERE nombre LIKE '%Gomez%';
+\end{verbatim}
+\subsection{4.3. Funciones de agregación y agrupación (\texttt{GROUP BY} y \texttt{HAVING})}
+\label{sec:org8c256c9}
+
+Las funciones \texttt{COUNT}, \texttt{SUM}, \texttt{AVG}, \texttt{MIN} y \texttt{MAX} resumen información por grupos:
+
+\begin{verbatim}
+-- Resumen estadístico de clientes por ciudad
+SELECT
+    ciudad,
+    COUNT(*) AS total_clientes,
+    ROUND(AVG(edad), 1) AS edad_promedio,
+    ROUND(AVG(ingreso_mensual), 2) AS ingreso_promedio,
+    MAX(ingreso_mensual) AS ingreso_maximo
+FROM clientes
+GROUP BY ciudad
+ORDER BY total_clientes DESC;
+
+-- Filtrar grupos con HAVING (categorías con ventas totales mayores a 2,000)
+SELECT
+    categoria,
+    COUNT(*) AS num_compras,
+    SUM(monto) AS total_vendido
+FROM compras
+GROUP BY categoria
+HAVING SUM(monto) > 2000
+ORDER BY total_vendido DESC;
+\end{verbatim}
+\subsection{4.4. Uniones entre tablas (\texttt{JOIN})}
+\label{sec:orgbec739f}
+
+Las uniones combinan filas de dos o más tablas a partir de una columna relacionada (\texttt{id\_cliente}).
+\subsubsection{\texttt{INNER JOIN} (solo registros con coincidencia en ambas tablas)}
+\label{sec:orgddb12a0}
+Devuelve únicamente los clientes que tienen al menos una compra registrada:
+
+\begin{verbatim}
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.ciudad,
+    p.producto,
+    p.monto,
+    p.fecha_compra
+FROM clientes c
+INNER JOIN compras p ON c.id_cliente = p.id_cliente
+ORDER BY c.nombre, p.fecha_compra;
+\end{verbatim}
+\subsubsection{\texttt{LEFT JOIN} (todos los registros de la tabla izquierda)}
+\label{sec:org1b5b7bc}
+Devuelve \textbf{todos} los clientes, incluso aquellos que aún no tienen compras (como Carlos Ruiz, cuyas columnas de compra aparecerán como \texttt{NULL}):
+
+\begin{verbatim}
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.ciudad,
+    COUNT(p.id_compra) AS total_compras,
+    COALESCE(SUM(p.monto), 0) AS gasto_total
+FROM clientes c
+LEFT JOIN compras p ON c.id_cliente = p.id_cliente
+GROUP BY c.id_cliente, c.nombre, c.ciudad
+ORDER BY gasto_total DESC;
+\end{verbatim}
+\subsection{4.5. Actualización y borrado controlado (\texttt{UPDATE} y \texttt{DELETE})}
+\label{sec:orgc389217}
+
+Siempre incluye una cláusula \texttt{WHERE} al actualizar o eliminar registros para no afectar toda la tabla:
+
+\begin{verbatim}
+-- Actualizar el ingreso de un cliente específico
+UPDATE clientes
+SET ingreso_mensual = 15200.00
+WHERE id_cliente = 1;
+
+-- Eliminar una compra específica
+DELETE FROM compras
+WHERE id_compra = 2;
+\end{verbatim}
+\section{5. Exportación desde Emacs}
+\label{sec:org88a95dd}
+
+Para generar el archivo \LaTeX{} o el PDF de este tutorial en Emacs:
+
+\begin{itemize}
+\item \textbf{Exportar a \LaTeX{} (\texttt{.tex}):} \texttt{C-c C-e l l}
+\item \textbf{Exportar a PDF (\texttt{.pdf}):} \texttt{C-c C-e l p}
+\end{itemize}
+
+
+
+
+%\newpage
+% ---------- Fin Unidad 1 ----------------------------------
+%\bibliographystyle{apacite}
+%\bibliography{Bibliografia/bibliografiaicc.bib}
+\end{document}

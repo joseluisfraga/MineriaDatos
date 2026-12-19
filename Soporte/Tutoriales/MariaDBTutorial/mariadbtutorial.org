@@ -1,0 +1,357 @@
+#+LANGUAGE: es
+#+OPTIONS: toc:nil num:t title:nil author:nil date:nil
+#+LATEX_CLASS: article
+#+LATEX_CLASS_OPTIONS: [12pt]
+
+#+LATEX_HEADER: \usepackage[letterpaper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[spanish]{babel}
+#+LATEX_HEADER: \usepackage{mathptmx}
+#+LATEX_HEADER: \usepackage{amsmath}
+#+LATEX_HEADER: \usepackage{amsfonts}
+#+LATEX_HEADER: \usepackage{chemformula}
+#+LATEX_HEADER: \usepackage{cite}
+#+LATEX_HEADER: \usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{apacite}
+#+LATEX_HEADER: \usepackage{float}
+#+LATEX_HEADER: \usepackage{tikz}
+#+LATEX_HEADER: \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+#+LATEX_HEADER: \setlength{\parskip}{0.5em}
+#+LATEX_HEADER: \newtheorem{problema}{Problema}
+
+#+begin_export latex
+\begin{titlepage}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+\includegraphics[width=4cm]{../../../LogoFCFM.jpg}\\[1cm] % Logo FCFM
+
+\quad\\[1.5cm]
+\textsl{\Large Universidad Autónoma de Coahuila}\\[0.5cm]
+\textsl{\large Facultad de Ciencias Físico Matemáticas}\\[0.5cm]
+\makeatletter
+\HRule \\[0.4cm]
+{ \huge \bfseries Tutorial MariaDB}\\[0.4cm]
+\HRule \\[1.5cm]
+\begin{minipage}{0.4\textwidth}
+\begin{center} \large
+\emph{Profesor:}\\ % Modificar si es necesario
+José Luis Fraga Almanza
+\end{center}
+\end{minipage}
+\\[3cm]
+\makeatother
+%{\large Examen: }\\[0.5cm] % Modificar si es necesario
+{\large \emph{}}\\[0.5cm]
+{\large \today}\\[2cm]
+\vfill
+\end{titlepage}
+\newpage
+\tableofcontents
+\newpage
+#+end_export
+
+* Introducción
+
+Este tutorial presenta las operaciones esenciales para trabajar con *MariaDB* en un flujo de Minería de Datos: establecer conexión desde terminal y desde *Org-babel*, crear y eliminar bases de datos, cargar conjuntos de datos desde archivos *CSV* y ejecutar consultas relacionales fundamentales (=SELECT=, filtros, agregaciones y uniones =JOIN=).
+
+* Cómo conectarse a MariaDB
+
+** Conexión desde la terminal del sistema
+
+La conexión a MariaDB puede ser de distintas formas según el contexto en el que el analista esté desarrolando soluciones a los problemas planteados. En Debian 13 existen dos formas habituales de iniciar sesión en el cliente interactivo de MariaDB:
+
+1. *Como administrador (=root=) mediante socket local:* útil para tareas administrativas como crear usuarios o bases de datos.
+   
+   #+begin_src bash :eval no
+   sudo mariadb
+   #+end_src
+
+2. *Con un usuario estándar y contraseña:* la forma recomendada para trabajar en proyectos y prácticas diarias.
+   
+   #+begin_src bash :eval no
+   mariadb -u alumno_md -p
+   #+end_src
+
+   También se puede indicar directamente la base de datos de destino y el servidor (=localhost=):
+   
+   #+begin_src bash :eval no
+   mariadb -h localhost -u alumno_md -p mineria_datos
+   #+end_src
+
+Una vez dentro del cliente interactivo (=MariaDB [(none)]>=), se puede verificar la sesión activa y salir cuando termines:
+
+#+begin_src sql :eval no
+SELECT USER(), DATABASE(), VERSION();
+EXIT;
+#+end_src
+
+** Conexión desde Emacs Org-babel
+
+En documentos =.org=, Org-babel utiliza =:engine mysql= junto con los argumentos de línea de comandos (=:cmdline=) para enviar consultas directamente a MariaDB. La bandera =-B= (*batch*) formatea la salida en columnas limpias para que Org-mode la convierta en una tabla:
+
+#+begin_src sql :engine mysql :cmdline -u alumno_md -pClaveSegura2026! -D mineria_datos -B
+SELECT NOW() AS fecha_servidor, DATABASE() AS base_activa;
+#+end_src
+
+* Crear y eliminar una base de datos
+
+** Crear una base de datos
+
+Para evitar errores si la base de datos ya existe y asegurar el soporte completo de acentos y caracteres UTF-8, utiliza =CREATE DATABASE IF NOT EXISTS= con =utf8mb4=:
+
+#+begin_src sql :eval no
+CREATE DATABASE IF NOT EXISTS practica_ventas
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+#+end_src
+
+** Listar y seleccionar bases de datos
+
+Para consultar las bases disponibles en el servidor y activar la que deseas utilizar:
+
+#+begin_src sql :eval no
+SHOW DATABASES;
+USE practica_ventas;
+SELECT DATABASE();
+#+end_src
+
+** Eliminar una base de datos
+
+La instrucción =DROP DATABASE= elimina de forma permanente la base de datos junto con todas sus tablas y registros. Úsala con precaución:
+
+#+begin_src sql :eval no
+DROP DATABASE IF EXISTS practica_ventas;
+#+end_src
+
+* 3. Importar datos desde archivos CSV en MariaDB
+
+En proyectos de Minería de Datos es muy frecuente recibir conjuntos de datos en formato =.csv= e importarlos a tablas relacionales para consultarlos con SQL.
+
+** Preparar un archivo CSV de ejemplo
+
+Supongamos un archivo =/tmp/clientes.csv= con encabezado en la primera fila y campos separados por comas:
+
+#+begin_example
+id_cliente,nombre,ciudad,edad,ingreso_mensual
+1,Ana Torres,Saltillo,24,14500.50
+2,Luis Perez,Monterrey,31,22000.00
+3,Sofia Gomez,Saltillo,22,12800.75
+4,Carlos Ruiz,Torreon,28,18900.00
+5,Elena Diaz,Monterrey,35,26400.25
+#+end_example
+
+** 3.2. Crear la tabla destino
+
+Antes de importar el archivo, crea una tabla cuya estructura y tipos de datos coincidan con las columnas del CSV:
+
+#+begin_src sql :eval no
+USE mineria_datos;
+
+CREATE TABLE IF NOT EXISTS clientes (
+    id_cliente INT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(80) NOT NULL,
+    edad INT,
+    ingreso_mensual DECIMAL(10,2)
+);
+#+end_src
+
+** 3.3. Importar con =LOAD DATA LOCAL INFILE=
+
+La sentencia =LOAD DATA LOCAL INFILE= lee un archivo CSV ubicado en el equipo cliente y carga sus filas masivamente en la tabla:
+
+#+begin_src sql :eval no
+LOAD DATA LOCAL INFILE '/tmp/clientes.csv'
+INTO TABLE clientes
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS
+(id_cliente, nombre, ciudad, edad, ingreso_mensual);
+#+end_src
+
+*** Parámetros principales de =LOAD DATA=
+- =LOCAL=: indica que el archivo CSV reside en el sistema de archivos del cliente que ejecuta la consulta (y no en el directorio privado de datos del servidor =secure_file_priv=).
+- =FIELDS TERMINATED BY ','=: define el delimitador de columnas (usa ='\t'= para archivos TSV o =';'= si el CSV usa punto y coma).
+- =OPTIONALLY ENCLOSED BY '"'=: permite leer correctamente textos entrecomillados que contengan comas internas.
+- =LINES TERMINATED BY '\n'=: indica el salto de línea (en archivos generados en Windows puede ser ='\r\n'=).
+- =IGNORE 1 ROWS=: omite la primera fila cuando el archivo incluye nombres de columna.
+
+*** Nota sobre permisos de =LOCAL INFILE=
+Si al ejecutar =LOAD DATA LOCAL INFILE= aparece el error =Loading local data is disabled=, inicia el cliente agregando la opción =--local-infile=1=:
+
+#+begin_src bash :eval no
+mariadb --local-infile=1 -u alumno_md -p mineria_datos
+#+end_src
+
+** 3.4. Alternativa desde terminal con =mariadb-import=
+
+MariaDB incluye la utilidad =mariadb-import= (equivalente a =mysqlimport=), donde el nombre del archivo sin extensión debe coincidir con el nombre de la tabla (=clientes.csv= $\rightarrow$ tabla =clientes=):
+
+#+begin_src bash :eval no
+mariadb-import --local \
+  --fields-terminated-by=',' \
+  --fields-optionally-enclosed-by='"' \
+  --lines-terminated-by='\n' \
+  --ignore-lines=1 \
+  -u alumno_md -p mineria_datos /tmp/clientes.csv
+#+end_src
+
+* 4. Comandos básicos de consultas, filtros, agregaciones y uniones
+
+Para ilustrar las consultas relacionales, creemos una segunda tabla (=compras=) vinculada a =clientes= mediante =id_cliente=:
+
+#+begin_src sql :eval no
+CREATE TABLE IF NOT EXISTS compras (
+    id_compra INT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente INT NOT NULL,
+    producto VARCHAR(100) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha_compra DATE NOT NULL,
+    CONSTRAINT fk_compra_cliente FOREIGN KEY (id_cliente)
+        REFERENCES clientes(id_cliente)
+        ON DELETE CASCADE
+);
+
+INSERT INTO compras (id_cliente, producto, categoria, monto, fecha_compra) VALUES
+    (1, 'Laptop', 'Computo', 18500.00, '2026-02-10'),
+    (1, 'Mouse Inalambrico', 'Accesorios', 450.00, '2026-02-12'),
+    (2, 'Monitor 27', 'Computo', 6200.00, '2026-02-15'),
+    (3, 'Teclado Mecanico', 'Accesorios', 1350.00, '2026-02-18'),
+    (3, 'Audifonos', 'Audio', 980.00, '2026-02-20'),
+    (5, 'Silla Ergonomica', 'Oficina', 5400.00, '2026-02-25');
+#+end_src
+
+** 4.1. Selección básica (=SELECT=), ordenamiento (=ORDER BY=) y límite (=LIMIT=)
+
+#+begin_src sql :eval no
+-- Seleccionar todas las columnas y filas
+SELECT * FROM clientes;
+
+-- Seleccionar columnas específicas y ordenar de mayor a menor ingreso
+SELECT nombre, ciudad, ingreso_mensual
+FROM clientes
+ORDER BY ingreso_mensual DESC
+LIMIT 3;
+#+end_src
+
+** 4.2. Filtrado de registros (=WHERE=)
+
+Se pueden combinar operadores relacionales (=, <>, <, <=, >, >=) y lógicos (=AND=, =OR=, =NOT=, =IN=, =BETWEEN=, =LIKE=):
+
+#+begin_src sql :eval no
+-- Clientes de Saltillo con ingreso superior a 13,000
+SELECT id_cliente, nombre, edad, ingreso_mensual
+FROM clientes
+WHERE ciudad = 'Saltillo'
+  AND ingreso_mensual > 13000;
+
+-- Compras realizadas en un rango de montos y categorías
+SELECT id_compra, producto, categoria, monto
+FROM compras
+WHERE categoria IN ('Computo', 'Accesorios')
+  AND monto BETWEEN 400 AND 7000;
+
+-- Búsqueda por patrón de texto con LIKE
+SELECT nombre, ciudad
+FROM clientes
+WHERE nombre LIKE '%Gomez%';
+#+end_src
+
+** 4.3. Funciones de agregación y agrupación (=GROUP BY= y =HAVING=)
+
+Las funciones =COUNT=, =SUM=, =AVG=, =MIN= y =MAX= resumen información por grupos:
+
+#+begin_src sql :eval no
+-- Resumen estadístico de clientes por ciudad
+SELECT
+    ciudad,
+    COUNT(*) AS total_clientes,
+    ROUND(AVG(edad), 1) AS edad_promedio,
+    ROUND(AVG(ingreso_mensual), 2) AS ingreso_promedio,
+    MAX(ingreso_mensual) AS ingreso_maximo
+FROM clientes
+GROUP BY ciudad
+ORDER BY total_clientes DESC;
+
+-- Filtrar grupos con HAVING (categorías con ventas totales mayores a 2,000)
+SELECT
+    categoria,
+    COUNT(*) AS num_compras,
+    SUM(monto) AS total_vendido
+FROM compras
+GROUP BY categoria
+HAVING SUM(monto) > 2000
+ORDER BY total_vendido DESC;
+#+end_src
+
+** 4.4. Uniones entre tablas (=JOIN=)
+
+Las uniones combinan filas de dos o más tablas a partir de una columna relacionada (=id_cliente=).
+
+*** =INNER JOIN= (solo registros con coincidencia en ambas tablas)
+Devuelve únicamente los clientes que tienen al menos una compra registrada:
+
+#+begin_src sql :eval no
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.ciudad,
+    p.producto,
+    p.monto,
+    p.fecha_compra
+FROM clientes c
+INNER JOIN compras p ON c.id_cliente = p.id_cliente
+ORDER BY c.nombre, p.fecha_compra;
+#+end_src
+
+*** =LEFT JOIN= (todos los registros de la tabla izquierda)
+Devuelve *todos* los clientes, incluso aquellos que aún no tienen compras (como Carlos Ruiz, cuyas columnas de compra aparecerán como =NULL=):
+
+#+begin_src sql :eval no
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.ciudad,
+    COUNT(p.id_compra) AS total_compras,
+    COALESCE(SUM(p.monto), 0) AS gasto_total
+FROM clientes c
+LEFT JOIN compras p ON c.id_cliente = p.id_cliente
+GROUP BY c.id_cliente, c.nombre, c.ciudad
+ORDER BY gasto_total DESC;
+#+end_src
+
+** 4.5. Actualización y borrado controlado (=UPDATE= y =DELETE=)
+
+Siempre incluye una cláusula =WHERE= al actualizar o eliminar registros para no afectar toda la tabla:
+
+#+begin_src sql :eval no
+-- Actualizar el ingreso de un cliente específico
+UPDATE clientes
+SET ingreso_mensual = 15200.00
+WHERE id_cliente = 1;
+
+-- Eliminar una compra específica
+DELETE FROM compras
+WHERE id_compra = 2;
+#+end_src
+
+* 5. Exportación desde Emacs
+
+Para generar el archivo LaTeX o el PDF de este tutorial en Emacs:
+
+- *Exportar a LaTeX (=.tex=):* =C-c C-e l l=
+- *Exportar a PDF (=.pdf=):* =C-c C-e l p=
+
+
+
+
+#+begin_export latex
+%\newpage
+% ---------- Fin Unidad 1 ----------------------------------
+%\bibliographystyle{apacite}
+%\bibliography{Bibliografia/bibliografiaicc.bib}
+#+end_export

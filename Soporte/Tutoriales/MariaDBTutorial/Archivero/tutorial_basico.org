@@ -97,7 +97,7 @@ CREATE TABLE ventas (
 Para practicar de manera reproducible, generamos dos archivos =.csv= en =/tmp/= con información de clientes y ventas:
 
 #+begin_src shell :results silent
-cat << 'EOF' > /tmp/clientes.csv
+cat << 'EOF' > clientes.csv
 id_cliente,nombre,ciudad,segmento
 1,Ana García,Saltillo,Académico
 2,Luis Pérez,Monterrey,Industria
@@ -106,7 +106,7 @@ id_cliente,nombre,ciudad,segmento
 5,Elena Torres,Monterrey,Industria
 EOF
 
-cat << 'EOF' > /tmp/ventas.csv
+cat << 'EOF' > ventas.csv
 id_venta,id_cliente,producto,categoria,cantidad,precio_unitario,fecha_venta
 101,1,Sensor Térmico,Hardware,3,450.00,2026-01-15
 102,2,Licencia Análisis,Software,1,2800.00,2026-01-18
